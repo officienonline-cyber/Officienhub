@@ -5,31 +5,46 @@ import * as THREE from 'three';
 import { useParallax } from '../../hooks/useParallax';
 import { PillarMotif } from './PillarMotif';
 
-// Top Box Component with Logo Texture on 4 Vertical Sides
-function TopBoxWithLogos({ logoUrl }: { logoUrl: string }) {
+// Reusable 3D Box Component with Officien Hub Logo Texture on 4 Vertical Sides
+function TexturedBoxWithLogos({
+  position,
+  logoUrl,
+  boxColor = '#0B2545',
+  capColor = '#38BDF8',
+  capPosition = 'top',
+}: {
+  position: [number, number, number];
+  logoUrl: string;
+  boxColor?: string;
+  capColor?: string;
+  capPosition?: 'top' | 'bottom';
+}) {
   const logoTexture = useTexture(logoUrl);
   logoTexture.colorSpace = THREE.SRGBColorSpace;
 
   return (
-    <group position={[0, 0.9, 0]}>
-      {/* Top Box Solid Mesh */}
+    <group position={position}>
+      {/* Solid Box Mesh */}
       <mesh castShadow receiveShadow>
         <boxGeometry args={[1.6, 1.6, 1.6]} />
         <meshStandardMaterial
-          color="#0B2545"
+          color={boxColor}
           roughness={0.15}
           metalness={0.2}
         />
       </mesh>
 
-      {/* Top Cap Highlight (Sky Blue) */}
-      <mesh position={[0, 0.805, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+      {/* Cap Highlight (Top or Bottom) */}
+      <mesh
+        position={[0, capPosition === 'top' ? 0.805 : -0.805, 0]}
+        rotation={[capPosition === 'top' ? -Math.PI / 2 : Math.PI / 2, 0, 0]}
+      >
         <planeGeometry args={[1.58, 1.58]} />
         <meshStandardMaterial
-          color="#38BDF8"
+          color={capColor}
           roughness={0.1}
           metalness={0.2}
-          emissive="#38BDF8"
+          emissive={capColor}
           emissiveIntensity={0.3}
         />
       </mesh>
@@ -61,13 +76,13 @@ function TopBoxWithLogos({ logoUrl }: { logoUrl: string }) {
   );
 }
 
-// Fallback Top Box when Texture is loading
-function TopBoxFallback() {
+// Fallback Box when Texture is loading
+function BoxFallback({ position, color }: { position: [number, number, number]; color: string }) {
   return (
-    <group position={[0, 0.9, 0]}>
+    <group position={position}>
       <mesh castShadow receiveShadow>
         <boxGeometry args={[1.6, 1.6, 1.6]} />
-        <meshStandardMaterial color="#1478D4" roughness={0.2} metalness={0.1} />
+        <meshStandardMaterial color={color} roughness={0.2} metalness={0.1} />
       </mesh>
     </group>
   );
@@ -105,10 +120,16 @@ function FloatingPillarScene({ mousePosition, isReducedMotion }: { mousePosition
   return (
     <group ref={groupRef} rotation={[0.4, 0.6, -0.1]}>
       
-      {/* TOP BOX (First Box with Officien Hub Logo on 4 sides) */}
+      {/* TOP BOX (First Floating Box with Logo on 4 sides) */}
       <group ref={topRef}>
-        <Suspense fallback={<TopBoxFallback />}>
-          <TopBoxWithLogos logoUrl="/android-chrome-192x192.png" />
+        <Suspense fallback={<BoxFallback position={[0, 0.9, 0]} color="#0B2545" />}>
+          <TexturedBoxWithLogos
+            position={[0, 0.9, 0]}
+            logoUrl="/android-chrome-192x192.png"
+            boxColor="#0B2545"
+            capColor="#38BDF8"
+            capPosition="top"
+          />
         </Suspense>
       </group>
 
@@ -122,25 +143,17 @@ function FloatingPillarScene({ mousePosition, isReducedMotion }: { mousePosition
         />
       </mesh>
 
-      {/* BOTTOM BOX (Second Floating Box) */}
-      <group ref={bottomRef} position={[0, -0.95, 0]}>
-        <mesh castShadow receiveShadow>
-          <boxGeometry args={[1.6, 1.6, 1.6]} />
-          <meshStandardMaterial
-            color="#1478D4"
-            roughness={0.15}
-            metalness={0.2}
+      {/* BOTTOM BOX (Second Floating Box with Logo on 4 sides) */}
+      <group ref={bottomRef}>
+        <Suspense fallback={<BoxFallback position={[0, -0.95, 0]} color="#1478D4" />}>
+          <TexturedBoxWithLogos
+            position={[0, -0.95, 0]}
+            logoUrl="/android-chrome-192x192.png"
+            boxColor="#1478D4"
+            capColor="#38BDF8"
+            capPosition="bottom"
           />
-        </mesh>
-
-        {/* Bottom Cap Accent */}
-        <mesh position={[0, -0.805, 0]} rotation={[Math.PI / 2, 0, 0]}>
-          <planeGeometry args={[1.58, 1.58]} />
-          <meshStandardMaterial
-            color="#0B2545"
-            roughness={0.2}
-          />
-        </mesh>
+        </Suspense>
       </group>
 
     </group>

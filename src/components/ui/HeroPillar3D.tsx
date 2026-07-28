@@ -1,23 +1,25 @@
 import React, { useRef, useState, useEffect, Suspense } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
-import { Float, useTexture } from '@react-three/drei';
+import { Float, useTexture, Text } from '@react-three/drei';
 import * as THREE from 'three';
 import { useParallax } from '../../hooks/useParallax';
 import { PillarMotif } from './PillarMotif';
 
-// Reusable 3D Box Component with Officien Hub Logo Texture on 4 Vertical Sides
+// Reusable 3D Box Component with Officien Hub Logo Texture on 4 Vertical Sides & Optional Top Plate Text
 function TexturedBoxWithLogos({
   position,
   logoUrl,
   boxColor = '#0B2545',
   capColor = '#38BDF8',
   capPosition = 'top',
+  topText,
 }: {
   position: [number, number, number];
   logoUrl: string;
   boxColor?: string;
   capColor?: string;
   capPosition?: 'top' | 'bottom';
+  topText?: string;
 }) {
   const logoTexture = useTexture(logoUrl);
   logoTexture.colorSpace = THREE.SRGBColorSpace;
@@ -34,7 +36,7 @@ function TexturedBoxWithLogos({
         />
       </mesh>
 
-      {/* Cap Highlight (Top or Bottom) */}
+      {/* Cap Highlight (Top or Bottom Plate) */}
       <mesh
         position={[0, capPosition === 'top' ? 0.805 : -0.805, 0]}
         rotation={[capPosition === 'top' ? -Math.PI / 2 : Math.PI / 2, 0, 0]}
@@ -48,6 +50,25 @@ function TexturedBoxWithLogos({
           emissiveIntensity={0.3}
         />
       </mesh>
+
+      {/* Top Plate Text ("Work smart. Grow together.") */}
+      {topText && (
+        <Text
+          position={[0, 0.81, 0]}
+          rotation={[-Math.PI / 2, 0, 0]}
+          fontSize={0.14}
+          color="#0B2545"
+          anchorX="center"
+          anchorY="middle"
+          maxWidth={1.4}
+          textAlign="center"
+          lineHeight={1.3}
+          letterSpacing={-0.02}
+          fontWeight={700}
+        >
+          {topText}
+        </Text>
+      )}
 
       {/* Logo Plane on Front Side */}
       <mesh position={[0, 0, 0.805]}>
@@ -120,7 +141,7 @@ function FloatingPillarScene({ mousePosition, isReducedMotion }: { mousePosition
   return (
     <group ref={groupRef} rotation={[0.4, 0.6, -0.1]}>
       
-      {/* TOP BOX (First Floating Box with Logo on 4 sides) */}
+      {/* TOP BOX (First Floating Box with Logo on 4 sides & Tagline on Top Plate) */}
       <group ref={topRef}>
         <Suspense fallback={<BoxFallback position={[0, 0.9, 0]} color="#0B2545" />}>
           <TexturedBoxWithLogos
@@ -129,6 +150,7 @@ function FloatingPillarScene({ mousePosition, isReducedMotion }: { mousePosition
             boxColor="#0B2545"
             capColor="#38BDF8"
             capPosition="top"
+            topText={`Work smart.\nGrow together.`}
           />
         </Suspense>
       </group>

@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Video, Users, Sparkles, Repeat, BarChart3, Hash, ArrowUpRight } from 'lucide-react';
 import { SectionLabel } from '../ui/SectionLabel';
-import { servicesData } from '../../data/services';
+import { servicesData, type Service } from '../../data/services';
+import { ServiceDetailModal } from '../ui/ServiceDetailModal';
 import { useScrollReveal } from '../../hooks/useScrollReveal';
 import { fadeInUp, staggerContainer } from '../../lib/motion-variants';
 
@@ -17,6 +18,7 @@ const iconMap: Record<string, React.ReactNode> = {
 
 export const Services: React.FC = () => {
   const { ref, isInView } = useScrollReveal(0.15);
+  const [selectedService, setSelectedService] = useState<Service | null>(null);
 
   return (
     <section id="services" className="py-20 md:py-28 bg-[#F4F9FF] border-y border-[#DCEAFB]/60">
@@ -45,7 +47,8 @@ export const Services: React.FC = () => {
             <motion.div
               key={service.id}
               variants={fadeInUp}
-              className="group relative bg-white p-8 rounded-2xl border border-[#DCEAFB] transition-all duration-300 hover:border-[#38BDF8] hover:-translate-y-1 hover:shadow-[0_12px_32px_rgba(56,189,248,0.12)] flex flex-col justify-between"
+              onClick={() => setSelectedService(service)}
+              className="group relative bg-white p-8 rounded-2xl border border-[#DCEAFB] transition-all duration-300 hover:border-[#38BDF8] hover:-translate-y-1 hover:shadow-[0_12px_32px_rgba(56,189,248,0.12)] flex flex-col justify-between cursor-pointer"
             >
               <div>
                 {/* Number & Badge Header */}
@@ -74,7 +77,7 @@ export const Services: React.FC = () => {
                 </p>
               </div>
 
-              {/* Bottom Subtle Action Arrow */}
+              {/* Bottom Action Arrow */}
               <div className="pt-6 mt-6 border-t border-[#F4F9FF] flex items-center justify-between text-xs font-semibold text-[#3E5878] group-hover:text-[#1478D4] transition-colors">
                 <span>Learn more</span>
                 <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
@@ -84,6 +87,12 @@ export const Services: React.FC = () => {
         </motion.div>
 
       </div>
+
+      {/* Service Detail Modal */}
+      <ServiceDetailModal
+        service={selectedService}
+        onClose={() => setSelectedService(null)}
+      />
     </section>
   );
 };

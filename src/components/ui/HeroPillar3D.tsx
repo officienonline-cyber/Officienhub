@@ -155,15 +155,74 @@ function FloatingPillarScene({ mousePosition, isReducedMotion }: { mousePosition
         </Suspense>
       </group>
 
-      {/* MIDDLE GLOWING SEPARATOR RING */}
-      <mesh position={[0, 0, 0]}>
-        <boxGeometry args={[1.68, 0.06, 1.68]} />
-        <meshStandardMaterial
-          color="#7DD3FC"
-          emissive="#38BDF8"
-          emissiveIntensity={1.0}
-        />
-      </mesh>
+      {/* MIDDLE GLOWING SEPARATOR PLATE WITH TAGLINE TEXT */}
+      <group position={[0, 0, 0]}>
+        <mesh castShadow receiveShadow>
+          <boxGeometry args={[1.72, 0.18, 1.72]} />
+          <meshStandardMaterial
+            color="#38BDF8"
+            emissive="#1478D4"
+            emissiveIntensity={0.5}
+            roughness={0.1}
+            metalness={0.2}
+          />
+        </mesh>
+
+        {/* Text on Front Side of Middle Plate */}
+        <Text
+          position={[0, 0, 0.865]}
+          fontSize={0.075}
+          color="#0B2545"
+          anchorX="center"
+          anchorY="middle"
+          fontWeight={700}
+          letterSpacing={0.02}
+        >
+          Work smart. Grow together.
+        </Text>
+
+        {/* Text on Back Side of Middle Plate */}
+        <Text
+          position={[0, 0, -0.865]}
+          rotation={[0, Math.PI, 0]}
+          fontSize={0.075}
+          color="#0B2545"
+          anchorX="center"
+          anchorY="middle"
+          fontWeight={700}
+          letterSpacing={0.02}
+        >
+          Work smart. Grow together.
+        </Text>
+
+        {/* Text on Right Side of Middle Plate */}
+        <Text
+          position={[0.865, 0, 0]}
+          rotation={[0, Math.PI / 2, 0]}
+          fontSize={0.075}
+          color="#0B2545"
+          anchorX="center"
+          anchorY="middle"
+          fontWeight={700}
+          letterSpacing={0.02}
+        >
+          Work smart. Grow together.
+        </Text>
+
+        {/* Text on Left Side of Middle Plate */}
+        <Text
+          position={[-0.865, 0, 0]}
+          rotation={[0, -Math.PI / 2, 0]}
+          fontSize={0.075}
+          color="#0B2545"
+          anchorX="center"
+          anchorY="middle"
+          fontWeight={700}
+          letterSpacing={0.02}
+        >
+          Work smart. Grow together.
+        </Text>
+      </group>
 
       {/* BOTTOM BOX (Second Floating Box with Logo on 4 sides) */}
       <group ref={bottomRef}>

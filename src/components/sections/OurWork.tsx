@@ -14,7 +14,7 @@ export const OurWork: React.FC = () => {
   return (
     <section id="work" className="py-20 md:py-32 bg-[#F4F9FF] border-t border-[#DCEAFB]/80">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
+
         {/* Section Header & Tabs */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
           <div className="space-y-4 max-w-2xl">
@@ -31,21 +31,19 @@ export const OurWork: React.FC = () => {
           <div className="inline-flex p-1.5 rounded-full bg-white border border-[#DCEAFB] shadow-xs self-start md:self-auto">
             <button
               onClick={() => setActiveTab('reels')}
-              className={`px-5 py-2 rounded-full text-xs font-mono font-semibold tracking-wider transition-all duration-300 ${
-                activeTab === 'reels'
+              className={`px-5 py-2 rounded-full text-xs font-mono font-semibold tracking-wider transition-all duration-300 ${activeTab === 'reels'
                   ? 'bg-[#1478D4] text-white shadow-xs'
                   : 'text-[#3E5878] hover:text-[#0B2545]'
-              }`}
+                }`}
             >
               REELS & SHORTS
             </button>
             <button
               onClick={() => setActiveTab('carousels')}
-              className={`px-5 py-2 rounded-full text-xs font-mono font-semibold tracking-wider transition-all duration-300 ${
-                activeTab === 'carousels'
+              className={`px-5 py-2 rounded-full text-xs font-mono font-semibold tracking-wider transition-all duration-300 ${activeTab === 'carousels'
                   ? 'bg-[#1478D4] text-white shadow-xs'
                   : 'text-[#3E5878] hover:text-[#0B2545]'
-              }`}
+                }`}
             >
               CAROUSEL POSTS
             </button>
@@ -63,10 +61,10 @@ export const OurWork: React.FC = () => {
                   onClick={() => setActiveVideoModal(reel.title)}
                 >
                   <div className="relative aspect-[9/16] rounded-2xl overflow-hidden border border-[#DCEAFB] bg-[#0B2545] transition-all duration-300 group-hover:border-[#38BDF8] group-hover:shadow-[0_16px_36px_rgba(56,189,248,0.18)] group-hover:-translate-y-1">
-                    
+
                     {/* Gradient Background Mock Thumbnail */}
                     <div className={`w-full h-full bg-gradient-to-b ${reel.gradient} opacity-90 p-5 flex flex-col justify-between relative`}>
-                      
+
                       {/* Top Header Badge */}
                       <div className="flex justify-between items-center z-10">
                         <span className="text-[10px] font-mono tracking-wider font-semibold text-white bg-black/30 backdrop-blur-md px-2.5 py-1 rounded-full border border-white/10">

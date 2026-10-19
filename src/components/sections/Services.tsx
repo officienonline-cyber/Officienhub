@@ -23,7 +23,7 @@ export const Services: React.FC = () => {
   return (
     <section id="services" className="py-20 md:py-28 bg-[#F4F9FF] border-y border-[#DCEAFB]/60">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
+
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto space-y-4 mb-16">
           <SectionLabel>WHAT WE DO</SectionLabel>

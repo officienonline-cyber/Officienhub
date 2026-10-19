@@ -30,7 +30,7 @@ export const Testimonials: React.FC = () => {
   return (
     <section className="py-20 md:py-28 bg-white overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
+
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto space-y-4 mb-16">
           <SectionLabel>CLIENT WORDS</SectionLabel>
@@ -111,9 +111,8 @@ export const Testimonials: React.FC = () => {
                   onClick={() => setCurrentIndex(idx)}
                   aria-label={`Go to testimonial ${idx + 1}`}
                   aria-current={currentIndex === idx ? 'true' : 'false'}
-                  className={`h-2 rounded-full transition-all duration-300 ${
-                    currentIndex === idx ? 'w-8 bg-[#1478D4]' : 'w-2 bg-[#DCEAFB] hover:bg-[#38BDF8]'
-                  }`}
+                  className={`h-2 rounded-full transition-all duration-300 ${currentIndex === idx ? 'w-8 bg-[#1478D4]' : 'w-2 bg-[#DCEAFB] hover:bg-[#38BDF8]'
+                    }`}
                 />
               ))}
             </div>

@@ -28,15 +28,14 @@ export const Header: React.FC = () => {
 
   return (
     <header
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${
-        scrolled
+      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-500 ${scrolled
           ? 'bg-white/85 backdrop-blur-xl shadow-[0_10px_30px_rgba(11,37,69,0.08)] border-b border-[#DCEAFB]/80 py-3'
           : 'bg-transparent py-5'
-      }`}
+        }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between">
-          
+
           {/* Logo Mark + Wordmark with subtle 3D hover tilt */}
           <a href="#" className="flex items-center gap-2.5 group">
             <motion.div

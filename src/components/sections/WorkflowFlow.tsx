@@ -18,7 +18,7 @@ export const WorkflowFlow: React.FC = () => {
   return (
     <section id="process" className="py-20 md:py-32 bg-white relative overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        
+
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto space-y-4 mb-20">
           <SectionLabel>OUR PROCESS</SectionLabel>
@@ -32,10 +32,10 @@ export const WorkflowFlow: React.FC = () => {
 
         {/* Workflow Container */}
         <div ref={containerRef} className="relative py-8">
-          
+
           {/* DESKTOP HORIZONTAL CONNECTED TIMELINE (hidden on mobile) */}
           <div className="hidden md:block relative">
-            
+
             {/* Background Base Line */}
             <div className="absolute top-1/2 left-[10%] right-[10%] h-[3px] bg-[#DCEAFB] -translate-y-1/2 z-0 rounded-full" />
 
@@ -54,12 +54,11 @@ export const WorkflowFlow: React.FC = () => {
 
                 return (
                   <div key={step.id} className="relative flex flex-col items-center">
-                    
+
                     {/* Content Box (alternating above / below horizontal line) */}
                     <div
-                      className={`w-full max-w-[260px] bg-white p-6 rounded-2xl border border-[#DCEAFB] shadow-xs hover:border-[#38BDF8] hover:shadow-[0_12px_28px_rgba(56,189,248,0.12)] transition-all duration-300 ${
-                        isEven ? 'mb-16' : 'mt-16 order-last'
-                      }`}
+                      className={`w-full max-w-[260px] bg-white p-6 rounded-2xl border border-[#DCEAFB] shadow-xs hover:border-[#38BDF8] hover:shadow-[0_12px_28px_rgba(56,189,248,0.12)] transition-all duration-300 ${isEven ? 'mb-16' : 'mt-16 order-last'
+                        }`}
                     >
                       <div className="flex items-center justify-between mb-3">
                         <span className="font-mono text-xs font-bold text-[#1478D4] uppercase tracking-wider bg-[#F4F9FF] px-2.5 py-1 rounded border border-[#DCEAFB]">

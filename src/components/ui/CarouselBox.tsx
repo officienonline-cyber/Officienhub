@@ -130,11 +130,10 @@ export const CarouselBox: React.FC<CarouselBoxProps> = ({ post, className = '' }
               onClick={() => scrollTo(idx)}
               aria-label={`Go to slide ${idx + 1}`}
               aria-current={selectedIndex === idx ? 'true' : 'false'}
-              className={`h-1.5 rounded-full transition-all duration-300 ${
-                selectedIndex === idx
+              className={`h-1.5 rounded-full transition-all duration-300 ${selectedIndex === idx
                   ? 'w-5 bg-[#1478D4]'
                   : 'w-1.5 bg-[#DCEAFB] hover:bg-[#38BDF8]'
-              }`}
+                }`}
             />
           ))}
         </div>

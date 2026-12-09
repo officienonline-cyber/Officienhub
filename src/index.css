@@ -1,25 +1,40 @@
 @import "tailwindcss";
 
 @theme {
-  --color-white: #FFFFFF;
-  --color-mist: #F4F9FF;
-  --color-ink: #0B2545;
-  --color-ink-soft: #3E5878;
-  --color-sky: #38BDF8;
-  --color-sky-deep: #1478D4;
-  --color-line: #DCEAFB;
+  --color-charcoal: #151815;
+  --color-charcoal-light: #1C201C;
+  --color-charcoal-card: #212621;
+  --color-charcoal-deep: #0E100E;
+  --color-lime: #A3E635;
+  --color-lime-hover: #B4F04D;
+  --color-offwhite: #F5F5F0;
+  --color-grey: #777F77;
+  --color-muted: #9BA39B;
 
-  --font-display: 'Clash Display', 'General Sans', sans-serif;
-  --font-sans: 'Inter', sans-serif;
-  --font-mono: 'JetBrains Mono', monospace;
+  --font-display: 'Space Grotesk', system-ui, sans-serif;
+  --font-sans: 'Inter', system-ui, sans-serif;
 }
 
 @layer base {
+  html {
+    background-color: var(--color-charcoal);
+    color: var(--color-offwhite);
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
   body {
-    background-color: var(--color-white);
-    color: var(--color-ink);
+    background-color: var(--color-charcoal);
+    color: var(--color-offwhite);
     font-family: var(--font-sans);
-    overflow-x: hidden;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   h1,
@@ -28,55 +43,59 @@
   h4,
   .font-display {
     font-family: var(--font-display);
-    letter-spacing: -0.02em;
+    letter-spacing: -0.025em;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-lime);
+    outline-offset: 2px;
   }
 }
 
-/* Custom Utilities */
-.label-mono {
-  font-family: var(--font-mono);
-  font-size: 13px;
-  line-height: 16px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.text-h1 {
+/* Skip to content link for keyboard users */
+.skip-link {
+  position: fixed;
+  top: -100%;
+  left: 1rem;
+  z-index: 100;
+  padding: 0.625rem 1.125rem;
+  border-radius: 9999px;
+  background-color: var(--color-lime);
+  color: var(--color-charcoal);
   font-family: var(--font-display);
-  font-size: clamp(2.5rem, 5vw + 1rem, 3.5rem);
-  line-height: 1.08;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-}
-
-.text-h2 {
-  font-family: var(--font-display);
-  font-size: clamp(1.875rem, 3vw + 1rem, 2.25rem);
-  line-height: 1.22;
+  font-size: 0.875rem;
   font-weight: 600;
-  letter-spacing: -0.02em;
+  text-decoration: none;
+  transition: top 0.15s ease;
 }
 
-.text-h3 {
-  font-family: var(--font-display);
-  font-size: 1.375rem;
-  line-height: 1.36;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+.skip-link:focus {
+  top: 1rem;
 }
 
-.text-body-l {
-  font-family: var(--font-sans);
-  font-size: 1.125rem;
-  line-height: 1.55;
-  color: var(--color-ink-soft);
+/* Subtle architectural grid and dot textures (named pattern-* so tailwind-merge preserves bg-* colors) */
+.pattern-grid-dark {
+  background-image:
+    linear-gradient(to right, rgba(245, 245, 240, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(245, 245, 240, 0.04) 1px, transparent 1px);
+  background-size: 48px 48px;
 }
 
-.text-body {
-  font-family: var(--font-sans);
-  font-size: 1rem;
-  line-height: 1.625;
-  color: var(--color-ink-soft);
+.pattern-grid-light {
+  background-image:
+    linear-gradient(to right, rgba(21, 24, 21, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(21, 24, 21, 0.05) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.pattern-dots {
+  background-image: radial-gradient(rgba(245, 245, 240, 0.08) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.pattern-noise {
+  background-image: radial-gradient(rgba(163, 230, 53, 0.05) 0.75px, transparent 0.75px);
+  background-size: 16px 16px;
 }
 
 /* Custom subtle scrollbar */
@@ -85,14 +104,14 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: #F4F9FF;
+  background: var(--color-charcoal-deep);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #C4D9F2;
+  background: #2C332C;
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #38BDF8;
+  background: var(--color-lime);
 }

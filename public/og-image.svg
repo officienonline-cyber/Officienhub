@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" fill="none">
+  <defs>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#F5F5F0" stroke-opacity="0.05" stroke-width="1"/>
+    </pattern>
+    <radialGradient id="limeGlow" cx="80%" cy="24%" r="55%">
+      <stop offset="0%" stop-color="#A3E635" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#151815" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="1200" height="630" fill="#151815"/>
+  <rect width="1200" height="630" fill="url(#grid)"/>
+  <rect width="1200" height="630" fill="url(#limeGlow)"/>
+
+  <rect x="48" y="48" width="1104" height="534" rx="24" stroke="#F5F5F0" stroke-opacity="0.1" stroke-width="1.5"/>
+
+  <!-- Geometric Brand Mark -->
+  <g transform="translate(96, 108)">
+    <rect x="0" y="0" width="44" height="44" rx="12" fill="#1C201C" stroke="#A3E635" stroke-opacity="0.45" stroke-width="1.5"/>
+    <circle cx="22" cy="22" r="9" stroke="#F5F5F0" stroke-width="2.5"/>
+    <circle cx="32" cy="12" r="4" fill="#A3E635"/>
+    <text x="64" y="30" fill="#F5F5F0" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="22" font-weight="700" letter-spacing="4">OFFICIEN HUB</text>
+  </g>
+
+  <!-- Eyebrow Pill -->
+  <g transform="translate(96, 200)">
+    <rect x="0" y="0" width="468" height="36" rx="18" fill="#1C201C" stroke="#A3E635" stroke-opacity="0.4" stroke-width="1"/>
+    <circle cx="22" cy="18" r="4.5" fill="#A3E635"/>
+    <text x="38" y="23" fill="#A3E635" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" font-weight="600" letter-spacing="2">AI-POWERED CONTENT • MARKETING • AUTOMATION</text>
+  </g>
+
+  <!-- Headline -->
+  <text x="96" y="320" fill="#F5F5F0" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="58" font-weight="700" letter-spacing="-1.5">We Build Brands That</text>
+  <text x="96" y="390" fill="#F5F5F0" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="58" font-weight="700" letter-spacing="-1.5">Get Noticed. <tspan fill="#A3E635">And Grow.</tspan></text>
+
+  <!-- Subtext -->
+  <text x="96" y="458" fill="#9BA39B" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="22" font-weight="400">Creative content systems, Meta Ads, and AI workflows for ambitious brands.</text>
+
+  <!-- Footer strip -->
+  <text x="96" y="534" fill="#9BA39B" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="16" font-weight="500" letter-spacing="1">officienhub.com</text>
+  <rect x="932" y="508" width="172" height="38" rx="19" fill="#A3E635"/>
+  <text x="1018" y="533" text-anchor="middle" fill="#151815" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="15" font-weight="700">Book a Call →</text>
+</svg>

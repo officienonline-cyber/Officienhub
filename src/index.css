@@ -1,25 +1,40 @@
 @import "tailwindcss";
 
 @theme {
-  --color-white: #FFFFFF;
-  --color-mist: #F4F9FF;
-  --color-ink: #0B2545;
-  --color-ink-soft: #3E5878;
-  --color-sky: #38BDF8;
-  --color-sky-deep: #1478D4;
-  --color-line: #DCEAFB;
+  --color-charcoal: #151815;
+  --color-charcoal-light: #1C201C;
+  --color-charcoal-card: #212621;
+  --color-charcoal-deep: #0E100E;
+  --color-lime: #A3E635;
+  --color-lime-hover: #B4F04D;
+  --color-offwhite: #F5F5F0;
+  --color-grey: #777F77;
+  --color-muted: #9BA39B;
 
-  --font-display: 'Clash Display', 'General Sans', sans-serif;
-  --font-sans: 'Inter', sans-serif;
-  --font-mono: 'JetBrains Mono', monospace;
+  --font-display: 'Space Grotesk', system-ui, sans-serif;
+  --font-sans: 'Inter', system-ui, sans-serif;
 }
 
 @layer base {
+  html {
+    background-color: var(--color-charcoal);
+    color: var(--color-offwhite);
+    scroll-behavior: smooth;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+  }
+
   body {
-    background-color: var(--color-white);
-    color: var(--color-ink);
+    background-color: var(--color-charcoal);
+    color: var(--color-offwhite);
     font-family: var(--font-sans);
-    overflow-x: hidden;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   h1,
@@ -28,55 +43,59 @@
   h4,
   .font-display {
     font-family: var(--font-display);
-    letter-spacing: -0.02em;
+    letter-spacing: -0.025em;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-lime);
+    outline-offset: 2px;
   }
 }
 
-/* Custom Utilities */
-.label-mono {
-  font-family: var(--font-mono);
-  font-size: 13px;
-  line-height: 16px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.text-h1 {
+/* Skip to content link for keyboard users */
+.skip-link {
+  position: fixed;
+  top: -100%;
+  left: 1rem;
+  z-index: 100;
+  padding: 0.625rem 1.125rem;
+  border-radius: 9999px;
+  background-color: var(--color-lime);
+  color: var(--color-charcoal);
   font-family: var(--font-display);
-  font-size: clamp(2.5rem, 5vw + 1rem, 3.5rem);
-  line-height: 1.08;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-}
-
-.text-h2 {
-  font-family: var(--font-display);
-  font-size: clamp(1.875rem, 3vw + 1rem, 2.25rem);
-  line-height: 1.22;
+  font-size: 0.875rem;
   font-weight: 600;
-  letter-spacing: -0.02em;
+  text-decoration: none;
+  transition: top 0.15s ease;
 }
 
-.text-h3 {
-  font-family: var(--font-display);
-  font-size: 1.375rem;
-  line-height: 1.36;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+.skip-link:focus {
+  top: 1rem;
 }
 
-.text-body-l {
-  font-family: var(--font-sans);
-  font-size: 1.125rem;
-  line-height: 1.55;
-  color: var(--color-ink-soft);
+/* Subtle architectural grid and dot textures (named pattern-* so tailwind-merge preserves bg-* colors) */
+.pattern-grid-dark {
+  background-image:
+    linear-gradient(to right, rgba(245, 245, 240, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(245, 245, 240, 0.04) 1px, transparent 1px);
+  background-size: 48px 48px;
 }
 
-.text-body {
-  font-family: var(--font-sans);
-  font-size: 1rem;
-  line-height: 1.625;
-  color: var(--color-ink-soft);
+.pattern-grid-light {
+  background-image:
+    linear-gradient(to right, rgba(21, 24, 21, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(21, 24, 21, 0.05) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.pattern-dots {
+  background-image: radial-gradient(rgba(245, 245, 240, 0.08) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.pattern-noise {
+  background-image: radial-gradient(rgba(163, 230, 53, 0.05) 0.75px, transparent 0.75px);
+  background-size: 16px 16px;
 }
 
 /* Custom subtle scrollbar */
@@ -85,14 +104,104 @@
 }
 
 ::-webkit-scrollbar-track {
-  background: #F4F9FF;
+  background: var(--color-charcoal-deep);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #C4D9F2;
+  background: #2C332C;
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #38BDF8;
+  background: var(--color-lime);
+}
+
+/* Lime outlines disappear on light sections. */
+[data-surface='light'] :focus-visible {
+  outline-color: var(--color-charcoal);
+}
+
+[data-surface='light'] [data-surface='dark'] :focus-visible {
+  outline-color: var(--color-lime);
+}
+
+/*
+ * Stretchy buttons. The fill sits on a pseudo-element, so it can stretch like
+ * elastic while the label stays sharp. Set --fill and --line on the button.
+ */
+.stretch {
+  position: relative;
+  isolation: isolate;
+}
+
+.stretch::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  border: 1px solid var(--line, transparent);
+  background: var(--fill, transparent);
+  transition:
+    scale 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.stretch .stretch-arrow {
+  transition: translate 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.stretch:active::before {
+  scale: 0.96 0.92;
+}
+
+@media (hover: hover) {
+  .stretch:hover::before {
+    scale: var(--pull, 1.07) 1;
+    animation: stretch-pull 0.55s ease-out;
+  }
+
+  .stretch:hover .stretch-arrow {
+    translate: 4px -2px;
+  }
+
+  .stretch:active::before {
+    scale: 0.98 0.92;
+    animation: none;
+  }
+}
+
+/* Full-width buttons need a smaller pull to stay inside their card. */
+.stretch.w-full {
+  --pull: 1.025;
+}
+
+@keyframes stretch-pull {
+  0% {
+    scale: 1 1;
+  }
+  35% {
+    scale: calc(var(--pull, 1.07) + 0.06) 0.86;
+  }
+  65% {
+    scale: calc(var(--pull, 1.07) - 0.03) 1.06;
+  }
+  100% {
+    scale: var(--pull, 1.07) 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stretch::before,
+  .stretch:hover::before,
+  .stretch:active::before {
+    animation: none;
+    transition: none;
+    scale: none;
+  }
+
+  .stretch:hover .stretch-arrow {
+    translate: none;
+  }
 }

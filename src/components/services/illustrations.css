@@ -1,0 +1,78 @@
+/*
+ * Service illustrations. Base styles are always the finished picture, so
+ * reduced motion, unsupported CSS or an inactive panel shows a complete image.
+ * Each animated part sets --n (keyframes), --t (delay), --d (duration), --x/--y.
+ */
+.sv-a {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.sv-origin-left {
+  transform-origin: left center;
+}
+
+/* Parts that only exist while something is travelling. */
+.sv-transient {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sv-art[data-state='playing'] .sv-a,
+  .sv-art[data-state='waiting'] .sv-a {
+    animation: var(--n) var(--d) cubic-bezier(0.22, 1, 0.36, 1) var(--t) both;
+  }
+
+  .sv-art[data-state='waiting'] .sv-a {
+    animation-play-state: paused;
+  }
+
+  .sv-reveal {
+    animation: sv-rise 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+@keyframes sv-fade {
+  from { opacity: 0; }
+}
+
+@keyframes sv-pop {
+  from { opacity: 0; transform: scale(0.82); }
+}
+
+@keyframes sv-rise {
+  from { opacity: 0; transform: translateY(12px); }
+}
+
+@keyframes sv-grow {
+  from { transform: scaleX(0); }
+}
+
+@keyframes sv-talk {
+  0% { transform: scaleY(0.15); }
+  25% { transform: scaleY(1); }
+  45% { transform: scaleY(0.35); }
+  70% { transform: scaleY(0.9); }
+}
+
+/* Starts offset by --x/--y and settles in its final place. */
+@keyframes sv-move {
+  from { transform: translate(var(--x), var(--y)); }
+}
+
+@keyframes sv-arrive {
+  from { opacity: 0; transform: translate(var(--x), var(--y)) scale(0.6); }
+  25% { opacity: 1; }
+}
+
+/* Crosses from its drawn position to --x/--y, then is gone. */
+@keyframes sv-trip {
+  0% { opacity: 0; transform: translate(0, 0); }
+  12%, 88% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--x), var(--y)); }
+}
+
+@keyframes sv-drop {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(26px); }
+}

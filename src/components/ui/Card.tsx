@@ -1,31 +1,34 @@
-import React from 'react';
-import { motion } from 'framer-motion';
+import type { ReactNode } from "react";
+import { cn } from "../../lib/cn";
 
-interface CardProps {
-  children: React.ReactNode;
+export interface CardProps {
+  variant?: "dark" | "light";
+  hoverable?: boolean;
   className?: string;
-  hoverEffect?: boolean;
-  onClick?: () => void;
+  children: ReactNode;
 }
 
-export const Card: React.FC<CardProps> = ({
+export function Card({
+  variant = "dark",
+  hoverable = false,
+  className,
   children,
-  className = '',
-  hoverEffect = true,
-  onClick,
-}) => {
+}: CardProps) {
   return (
-    <motion.div
-      onClick={onClick}
-      whileHover={hoverEffect ? { y: -4 } : undefined}
-      transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-      className={`bg-white rounded-2xl border border-[#DCEAFB] transition-all duration-300 ${
-        hoverEffect
-          ? 'hover:border-[#38BDF8] hover:shadow-[0_12px_32px_rgba(56,189,248,0.12)]'
-          : ''
-      } ${className}`}
+    <div
+      className={cn(
+        "rounded-2xl border p-6 sm:p-7",
+        variant === "dark"
+          ? "border-white/10 bg-charcoal-card text-offwhite"
+          : "border-charcoal/12 bg-white text-charcoal shadow-[0_8px_30px_rgba(21,24,21,0.06)]",
+        hoverable &&
+          (variant === "dark"
+            ? "transition-all duration-300 hover:-translate-y-1 hover:border-lime/45 hover:shadow-[0_14px_34px_rgba(0,0,0,0.35)]"
+            : "transition-all duration-300 hover:-translate-y-1 hover:border-charcoal/30 hover:shadow-[0_14px_34px_rgba(21,24,21,0.12)]"),
+        className
+      )}
     >
       {children}
-    </motion.div>
+    </div>
   );
-};
+}

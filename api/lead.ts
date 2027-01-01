@@ -1,7 +1,14 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 import { createClient } from "@supabase/supabase-js";
 import { Resend } from "resend";
-import { leadSchema, type LeadInput } from "../src/lib/leadSchema";
+// Vercel compiles this file to native ESM, which needs the ".js" extension.
+import { leadSchema, type LeadInput } from "../src/lib/leadSchema.js";
+
+/** Inbox that receives every enquiry. Override with LEAD_NOTIFY_EMAIL. */
+const DEFAULT_NOTIFY_EMAIL = "officien.online@gmail.com";
+/** Resend's shared test sender. Override with LEAD_FROM_EMAIL once a domain is verified. */
+const DEFAULT_FROM_EMAIL = "Officien Hub <onboarding@resend.dev>";
+const DELIVERY_TIMEOUT_MS = 8000;
 
 const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000; // 10 minutes
 const RATE_LIMIT_MAX_REQUESTS = 5;
@@ -18,7 +25,7 @@ interface RateLimitEntry {
 const rateLimitStore = new Map<string, RateLimitEntry>();
 
 const GENERIC_SERVER_ERROR =
-  "Unable to submit right now. Please try again or reach us on WhatsApp.";
+  "We couldn't send your enquiry. Please try again or contact us directly.";
 
 function getClientIp(req: VercelRequest): string {
   const forwarded = req.headers["x-forwarded-for"];
@@ -125,9 +132,34 @@ async function verifyTurnstile(
     const data = (await response.json()) as { success?: boolean };
     return data.success === true;
   } catch (err) {
-    console.warn("[api/lead] Turnstile verification request failed:", err);
+    console.warn(
+      "[api/lead] Turnstile verification request failed:",
+      errorName(err)
+    );
     return false;
   }
+}
+
+/** Error messages can quote the submitted data, so only the type is logged. */
+function errorName(err: unknown): string {
+  return err instanceof Error ? err.name : "UnknownError";
+}
+
+/** Collapse line breaks and other control characters so a value fits one header line. */
+function toSingleLine(value: string): string {
+  return value.replace(/[\p{Cc}\u2028\u2029]+/gu, " ").replace(/ {2,}/g, " ").trim();
+}
+
+function withTimeout<T>(task: PromiseLike<T>): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => {
+      const err = new Error("Delivery timed out");
+      err.name = "TimeoutError";
+      reject(err);
+    }, DELIVERY_TIMEOUT_MS);
+  });
+  return Promise.race([task, timeout]).finally(() => clearTimeout(timer));
 }
 
 function escapeHtml(value: string): string {
@@ -147,14 +179,17 @@ function formatUtmSummary(utm: LeadInput["utm"]): string {
   return parts.length > 0 ? parts.join(", ") : "None";
 }
 
-async function sendLeadNotificationEmail(lead: LeadInput): Promise<void> {
-  const apiKey = process.env.RESEND_API_KEY;
-  const fromEmail = process.env.LEAD_FROM_EMAIL;
-  const notifyEmail = process.env.LEAD_NOTIFY_EMAIL;
-
-  if (!apiKey || !fromEmail || !notifyEmail) {
-    return;
+/** Email the enquiry to the team. Resolves to true only when Resend accepted it. */
+async function emailLead(lead: LeadInput): Promise<boolean> {
+  const apiKey = process.env.RESEND_API_KEY?.trim();
+  if (!apiKey) {
+    console.warn("[api/lead] RESEND_API_KEY is not set, so no email was sent");
+    return false;
   }
+
+  const fromEmail = process.env.LEAD_FROM_EMAIL?.trim() || DEFAULT_FROM_EMAIL;
+  const notifyEmail =
+    process.env.LEAD_NOTIFY_EMAIL?.trim() || DEFAULT_NOTIFY_EMAIL;
 
   try {
     const resend = new Resend(apiKey);
@@ -174,7 +209,6 @@ async function sendLeadNotificationEmail(lead: LeadInput): Promise<void> {
       `Website / Instagram: ${lead.websiteOrInstagram || "—"}`,
       `Industry: ${lead.industry}`,
       `Services: ${servicesText}`,
-      `Monthly Budget: ${lead.monthlyBudget}`,
       `Package Interest: ${lead.packageInterest || "—"}`,
       `Project Details: ${lead.projectDetails || "—"}`,
       `Source Page: ${lead.sourcePage || "—"}`,
@@ -189,7 +223,6 @@ async function sendLeadNotificationEmail(lead: LeadInput): Promise<void> {
       ["Website / Instagram", lead.websiteOrInstagram || "—"],
       ["Industry", lead.industry],
       ["Services", servicesText],
-      ["Monthly Budget", lead.monthlyBudget],
       ["Package Interest", lead.packageInterest || "—"],
       ["Project Details", lead.projectDetails || "—"],
       ["Source Page", lead.sourcePage || "—"],
@@ -215,20 +248,81 @@ async function sendLeadNotificationEmail(lead: LeadInput): Promise<void> {
       </div>
     `;
 
-    const { error } = await resend.emails.send({
-      from: fromEmail,
-      to: notifyEmail.split(",").map((addr) => addr.trim()).filter(Boolean),
-      replyTo: lead.email,
-      subject: `New Lead: ${lead.fullName}${subjectBusiness}`,
-      text,
-      html,
-    });
+    const { error } = await withTimeout(
+      resend.emails.send({
+        from: fromEmail,
+        to: notifyEmail.split(",").map((addr) => addr.trim()).filter(Boolean),
+        replyTo: lead.email,
+        subject: toSingleLine(`New Lead: ${lead.fullName}${subjectBusiness}`),
+        text,
+        html,
+      })
+    );
 
     if (error) {
-      console.error("[api/lead] Resend email error:", error.message);
+      console.error("[api/lead] Resend rejected the email:", error.name);
+      return false;
     }
+    return true;
   } catch (err) {
-    console.error("[api/lead] Failed to send Resend notification:", err);
+    console.error("[api/lead] Email request failed:", errorName(err));
+    return false;
+  }
+}
+
+/** Save the enquiry to Supabase, which is optional. Resolves to true only when it was stored. */
+async function storeLead(lead: LeadInput): Promise<boolean> {
+  const supabaseUrl = process.env.SUPABASE_URL?.trim();
+  const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  if (!supabaseUrl || !supabaseServiceKey) {
+    return false;
+  }
+
+  try {
+    const supabase = createClient(supabaseUrl, supabaseServiceKey, {
+      auth: {
+        persistSession: false,
+        autoRefreshToken: false,
+      },
+    });
+
+    const utmPayload =
+      lead.utm &&
+      Object.values(lead.utm).some(
+        (v) => typeof v === "string" && v.trim().length > 0
+      )
+        ? lead.utm
+        : null;
+
+    const { error: insertError } = await withTimeout(
+      supabase.from("leads").insert({
+        full_name: lead.fullName.trim(),
+        business_name: lead.businessName?.trim() || null,
+        email: lead.email.trim(),
+        phone: lead.phone.trim(),
+        website_or_instagram: lead.websiteOrInstagram?.trim() || null,
+        industry: lead.industry.trim(),
+        services: lead.services,
+        // The form no longer asks for a budget; the column is still required.
+        monthly_budget: "Custom quote",
+        package_interest: lead.packageInterest?.trim() || null,
+        project_details: lead.projectDetails?.trim() || null,
+        source_page: lead.sourcePage?.trim() || null,
+        utm: utmPayload,
+      })
+    );
+
+    if (insertError) {
+      console.error(
+        "[api/lead] Supabase insert failed:",
+        insertError.code || "unknown code"
+      );
+      return false;
+    }
+    return true;
+  } catch (err) {
+    console.error("[api/lead] Supabase request failed:", errorName(err));
+    return false;
   }
 }
 
@@ -266,11 +360,10 @@ export default async function handler(
   }
 
   // Minimum form fill time check to deter automated instant submissions.
-  if (
-    typeof body.formStartedAt === "number" &&
-    Number.isFinite(body.formStartedAt) &&
-    now - body.formStartedAt < MIN_FORM_FILL_MS
-  ) {
+  // A start time in the future means the visitor's clock is ahead, not a bot.
+  const fillMs =
+    typeof body.formStartedAt === "number" ? now - body.formStartedAt : NaN;
+  if (fillMs >= 0 && fillMs < MIN_FORM_FILL_MS) {
     res.status(400).json({
       ok: false,
       error: "Please take a moment to review your inquiry before submitting.",
@@ -312,62 +405,15 @@ export default async function handler(
     }
   }
 
-  const supabaseUrl = process.env.SUPABASE_URL;
-  const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  // Either copy is enough for the team to follow up. Without one the enquiry is
+  // lost, so the visitor must be told to try again or contact the team directly.
+  const [emailed, stored] = await Promise.all([emailLead(lead), storeLead(lead)]);
 
-  if (!supabaseUrl || !supabaseServiceKey) {
-    console.error("[api/lead] Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY");
+  if (!emailed && !stored) {
+    console.error("[api/lead] Enquiry was neither emailed nor stored");
     res.status(500).json({ ok: false, error: GENERIC_SERVER_ERROR });
     return;
   }
-
-  try {
-    const supabase = createClient(supabaseUrl, supabaseServiceKey, {
-      auth: {
-        persistSession: false,
-        autoRefreshToken: false,
-      },
-    });
-
-    const utmPayload =
-      lead.utm &&
-      Object.values(lead.utm).some(
-        (v) => typeof v === "string" && v.trim().length > 0
-      )
-        ? lead.utm
-        : null;
-
-    const { error: insertError } = await supabase.from("leads").insert({
-      full_name: lead.fullName.trim(),
-      business_name: lead.businessName?.trim() || null,
-      email: lead.email.trim(),
-      phone: lead.phone.trim(),
-      website_or_instagram: lead.websiteOrInstagram?.trim() || null,
-      industry: lead.industry.trim(),
-      services: lead.services,
-      monthly_budget: lead.monthlyBudget.trim(),
-      package_interest: lead.packageInterest?.trim() || null,
-      project_details: lead.projectDetails?.trim() || null,
-      source_page: lead.sourcePage?.trim() || null,
-      utm: utmPayload,
-    });
-
-    if (insertError) {
-      console.error(
-        "[api/lead] Supabase insert error:",
-        insertError.code ?? insertError.message
-      );
-      res.status(500).json({ ok: false, error: GENERIC_SERVER_ERROR });
-      return;
-    }
-  } catch (err) {
-    console.error("[api/lead] Unexpected database error:", err);
-    res.status(500).json({ ok: false, error: GENERIC_SERVER_ERROR });
-    return;
-  }
-
-  // Email notification is best-effort and must never fail the lead submission response.
-  await sendLeadNotificationEmail(lead);
 
   res.status(200).json({ ok: true });
 }

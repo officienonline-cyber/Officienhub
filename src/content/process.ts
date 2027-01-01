@@ -5,7 +5,6 @@ export interface ProcessStep {
 }
 
 export const processHeading = {
-  eyebrow: 'How We Work',
   title: 'From Idea to Impact. Four Simple Steps.',
   description:
     'A structured workflow designed to move quickly from discovery to compounding results.',

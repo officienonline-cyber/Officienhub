@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { ArrowUpRight, Play, Sparkles } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import {
   portfolioItems,
   workCategories,
@@ -9,117 +9,12 @@ import {
   type WorkItem,
 } from '../../content';
 import { cn } from '../../lib/cn';
-import { Badge, Card, Container, Reveal, Section, SectionHeading } from '../ui';
+import { Container, Reveal, Section, SectionHeading } from '../ui';
+import { ConceptArt } from '../work/ConceptArt';
 
 const WorkModal = lazy(() =>
   import('./WorkModal').then((m) => ({ default: m.WorkModal }))
 );
-
-function ArtworkPattern({ item }: { item: WorkItem }) {
-  const accent = item.accentColor;
-
-  if (item.aspect === 'reel') {
-    return (
-      <svg
-        viewBox="0 0 180 320"
-        className="h-full w-full opacity-90"
-        fill="none"
-        aria-hidden="true"
-      >
-        <circle
-          cx="90"
-          cy="145"
-          r="58"
-          stroke={accent}
-          strokeOpacity="0.28"
-          strokeWidth="1.5"
-          strokeDasharray="6 6"
-        />
-        <circle cx="90" cy="145" r="38" fill={accent} fillOpacity="0.08" />
-        <rect
-          x="22"
-          y="236"
-          width="96"
-          height="10"
-          rx="5"
-          fill="rgba(245,245,240,0.72)"
-        />
-        <rect
-          x="22"
-          y="254"
-          width="68"
-          height="7"
-          rx="3.5"
-          fill="rgba(245,245,240,0.35)"
-        />
-        <rect
-          x="22"
-          y="272"
-          width="48"
-          height="14"
-          rx="7"
-          fill={accent}
-          fillOpacity="0.25"
-        />
-      </svg>
-    );
-  }
-
-  return (
-    <svg
-      viewBox="0 0 280 200"
-      className="h-full w-full opacity-90"
-      fill="none"
-      aria-hidden="true"
-    >
-      <circle
-        cx="215"
-        cy="65"
-        r="52"
-        stroke={accent}
-        strokeOpacity="0.32"
-        strokeWidth="1.5"
-      />
-      <rect
-        x="28"
-        y="34"
-        width="136"
-        height="132"
-        rx="14"
-        fill="rgba(14,16,14,0.45)"
-        stroke="rgba(245,245,240,0.16)"
-      />
-      <rect x="44" y="54" width="68" height="10" rx="5" fill={accent} />
-      <rect
-        x="44"
-        y="74"
-        width="102"
-        height="7"
-        rx="3.5"
-        fill="rgba(245,245,240,0.55)"
-      />
-      <rect
-        x="44"
-        y="89"
-        width="84"
-        height="7"
-        rx="3.5"
-        fill="rgba(245,245,240,0.3)"
-      />
-      <rect
-        x="44"
-        y="124"
-        width="54"
-        height="22"
-        rx="11"
-        fill={accent}
-        fillOpacity="0.22"
-        stroke={accent}
-        strokeOpacity="0.5"
-      />
-    </svg>
-  );
-}
 
 function getSlugFromHash(): string | null {
   if (typeof window === 'undefined') {
@@ -185,11 +80,11 @@ export function Work() {
   }, []);
 
   return (
-    <Section id="work" variant="dark" className="bg-charcoal-light/35">
+    <Section id="work" tone="lilac" after="navy">
       <Container>
         <Reveal>
           <SectionHeading
-            eyebrow={workHeading.eyebrow}
+            variant="light"
             title={workHeading.title}
             description={workHeading.description}
           />
@@ -210,10 +105,10 @@ export function Work() {
                 aria-pressed={isActive}
                 onClick={() => setActiveCategory(category)}
                 className={cn(
-                  'rounded-full px-4 py-2 text-xs font-medium tracking-wide transition-all duration-200 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime sm:text-sm',
+                  'stretch min-h-11 cursor-pointer rounded-full px-4 py-2 text-sm font-medium transition-colors duration-200',
                   isActive
-                    ? 'bg-lime font-semibold text-charcoal shadow-[0_6px_20px_rgba(163,230,53,0.25)]'
-                    : 'border border-white/12 bg-charcoal-card text-offwhite/85 hover:border-lime/45 hover:text-offwhite'
+                    ? 'font-semibold text-offwhite [--fill:var(--color-charcoal)]'
+                    : 'text-charcoal [--fill:rgb(255_255_255/0.7)] hover:[--fill:#fff]'
                 )}
               >
                 {category}
@@ -224,28 +119,17 @@ export function Work() {
 
         {/* Portfolio Grid or Empty State */}
         {filteredItems.length === 0 ? (
-          <Card
-            variant="dark"
-            className="mt-8 border-dashed border-white/15 py-12 text-center"
-          >
-            <div className="mx-auto flex max-w-md flex-col items-center">
-              <span className="inline-flex h-12 w-12 items-center justify-center rounded-full border border-lime/30 bg-lime/10 text-lime">
-                <Sparkles className="h-5 w-5" aria-hidden="true" />
-              </span>
-              <p className="mt-4 font-display text-lg font-semibold text-offwhite">
-                No showcase items in this category yet — reach out to see tailored concept samples.
-              </p>
-            </div>
-          </Card>
+          <p className="mt-12 max-w-xl text-lg leading-relaxed text-[#424A42]">
+            No concepts in this category yet. Tell us what you need and we will
+            share samples made for your business.
+          </p>
         ) : (
           <motion.div
             layout={!prefersReducedMotion}
-            className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-4"
+            className="mt-12 grid grid-cols-1 gap-x-10 gap-y-14 md:grid-cols-2"
           >
             <AnimatePresence mode="popLayout">
-              {filteredItems.map((item) => {
-                const isReel = item.aspect === 'reel';
-
+              {filteredItems.map((item, index) => {
                 return (
                   <motion.article
                     key={item.id}
@@ -254,89 +138,29 @@ export function Work() {
                     animate={prefersReducedMotion ? undefined : { opacity: 1, scale: 1 }}
                     exit={prefersReducedMotion ? undefined : { opacity: 0, scale: 0.96 }}
                     transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-                    className="h-full"
+                    className={cn(index % 2 === 1 && 'md:mt-24')}
                   >
                     <button
                       type="button"
                       onClick={() => handleOpenItem(item)}
-                      aria-label={`Open showcase details for ${item.title}`}
-                      className="group flex h-full w-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-charcoal-card text-left transition-all duration-300 hover:-translate-y-1 hover:border-lime/45 hover:shadow-[0_14px_34px_rgba(0,0,0,0.35)] cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lime"
+                      className="group block w-full cursor-pointer rounded-2xl text-left focus-visible:outline-2 focus-visible:outline-offset-8"
                     >
-                      {/* Generated SVG/CSS gradient art preview */}
-                      <div
-                        className="relative flex h-64 w-full items-center justify-center overflow-hidden border-b border-white/10 p-4"
-                        style={{ background: item.posterGradient }}
-                      >
-                        {item.isPlaceholder && (
-                          <Badge
-                            variant="neutral"
-                            className="absolute left-3.5 top-3.5 z-10 bg-charcoal-deep/80 text-[11px] backdrop-blur-sm"
-                          >
-                            Concept Showcase
-                          </Badge>
-                        )}
-
-                        <Badge
-                          variant="outline"
-                          className="absolute right-3.5 top-3.5 z-10 bg-charcoal-deep/75 text-[11px] backdrop-blur-sm"
-                        >
-                          {item.category}
-                        </Badge>
-
-                        {isReel ? (
-                          <div className="relative flex aspect-[9/16] h-full max-h-52 items-center justify-center overflow-hidden rounded-2xl border border-white/20 bg-charcoal-deep/65 shadow-2xl transition-transform duration-300 group-hover:scale-[1.03]">
-                            <ArtworkPattern item={item} />
-                            <span
-                              aria-hidden="true"
-                              className="absolute flex h-11 w-11 items-center justify-center rounded-full border border-lime/60 bg-lime text-charcoal shadow-[0_0_24px_rgba(163,230,53,0.45)] transition-transform duration-300 group-hover:scale-110"
-                            >
-                              <Play className="ml-0.5 h-4 w-4 fill-current" />
-                            </span>
-                          </div>
-                        ) : (
-                          <div
-                            className={cn(
-                              'relative flex items-center justify-center overflow-hidden rounded-xl border border-white/15 bg-charcoal-deep/50 shadow-xl transition-transform duration-300 group-hover:scale-[1.02]',
-                              item.aspect === 'square'
-                                ? 'aspect-square h-full max-h-48'
-                                : 'aspect-video w-full max-w-[270px]'
-                            )}
-                          >
-                            <ArtworkPattern item={item} />
-                          </div>
-                        )}
-                      </div>
-
-                      {/* Card body */}
-                      <div className="flex flex-1 flex-col justify-between p-6">
-                        <div>
-                          <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
-                            <span className="font-medium text-lime">
-                              {item.service}
-                            </span>
-                            <span aria-hidden="true">•</span>
-                            <span>{item.platform}</span>
-                          </div>
-
-                          <h3 className="mt-2 font-display text-lg font-bold tracking-tight text-offwhite transition-colors group-hover:text-lime">
-                            {item.title}
-                          </h3>
-                          <p className="mt-1 text-xs font-medium text-offwhite/70">
-                            {item.brand}
-                          </p>
-                          <p className="mt-3 text-sm leading-relaxed text-muted">
-                            {item.shortDescription}
-                          </p>
-                        </div>
-
-                        <div className="mt-5 inline-flex items-center gap-1.5 font-display text-xs font-semibold uppercase tracking-[0.12em] text-lime">
-                          <span>View Details</span>
-                          <ArrowUpRight
-                            className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                            aria-hidden="true"
-                          />
-                        </div>
-                      </div>
+                      <ConceptArt item={item} />
+                      <span className="mt-5 flex items-start justify-between gap-4">
+                        <span className="font-display text-2xl font-bold leading-tight tracking-tight text-charcoal sm:text-3xl">
+                          {item.title}
+                        </span>
+                        <ArrowUpRight
+                          className="mt-1 h-6 w-6 shrink-0 text-charcoal transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1"
+                          aria-hidden="true"
+                        />
+                      </span>
+                      <span className="mt-2 block text-sm text-charcoal/75">
+                        {item.brand}
+                      </span>
+                      <span className="mt-3 block max-w-lg text-base leading-relaxed text-[#424A42]">
+                        {item.shortDescription}
+                      </span>
                     </button>
                   </motion.article>
                 );

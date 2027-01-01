@@ -13,13 +13,13 @@ export function Privacy() {
         <title>Privacy Policy | Officien Hub</title>
         <meta
           name="description"
-          content="Privacy Policy for Officien Hub explaining how inquiry data is collected, used, protected, and managed under India's Digital Personal Data Protection (DPDP) Act, 2023."
+          content="Privacy Policy for Officien Hub explaining how enquiry data is collected, used, protected, and managed under India's Digital Personal Data Protection (DPDP) Act, 2023."
         />
         <link rel="canonical" href={canonicalUrl} />
         <meta property="og:title" content="Privacy Policy | Officien Hub" />
         <meta
           property="og:description"
-          content="How Officien Hub collects, uses, and protects your inquiry data under the DPDP Act, 2023."
+          content="How Officien Hub collects, uses, and protects your enquiry data under the DPDP Act, 2023."
         />
         <meta property="og:url" content={canonicalUrl} />
         <meta name="theme-color" content="#151815" />
@@ -62,7 +62,7 @@ export function Privacy() {
                 1. Overview &amp; Scope
               </h2>
               <p>
-                {siteConfig.legalName} (&ldquo;Officien Hub&rdquo;, &ldquo;we&rdquo;, &ldquo;our&rdquo;, or &ldquo;us&rdquo;), operating from {siteConfig.location}, respects your privacy and is committed to protecting personal data shared through our website ({siteConfig.url}) and project inquiry channels.
+                {siteConfig.legalName} (&ldquo;Officien Hub&rdquo;, &ldquo;we&rdquo;, &ldquo;our&rdquo;, or &ldquo;us&rdquo;), operating from {siteConfig.location}, respects your privacy and is committed to protecting personal data shared through our website ({siteConfig.url}) and project enquiry channels.
               </p>
               <p>
                 This policy is aligned with applicable Indian data protection standards, including India&apos;s Digital Personal Data Protection (DPDP) Act, 2023.
@@ -73,12 +73,12 @@ export function Privacy() {
               <h2 className="font-display text-xl sm:text-2xl font-semibold text-offwhite">
                 2. Information We Collect
               </h2>
-              <p>When you submit our project inquiry or strategy call form, we collect the information you voluntarily provide:</p>
+              <p>When you submit our project enquiry or strategy call form, we collect the information you voluntarily provide:</p>
               <ul className="list-disc pl-5 space-y-1.5">
                 <li>Full name and business or brand name</li>
                 <li>Email address and phone or WhatsApp number</li>
                 <li>Website URL or Instagram handle</li>
-                <li>Industry, selected services, monthly budget range, package interest, and project details</li>
+                <li>Industry, selected services, package interest, and project details</li>
                 <li>Basic technical context such as the page path and marketing attribution parameters (UTM tags)</li>
               </ul>
             </section>
@@ -87,12 +87,12 @@ export function Privacy() {
               <h2 className="font-display text-xl sm:text-2xl font-semibold text-offwhite">
                 3. Why We Collect This Data
               </h2>
-              <p>We process your inquiry information solely for legitimate business communication:</p>
+              <p>We process your enquiry information solely for legitimate business communication:</p>
               <ul className="list-disc pl-5 space-y-1.5">
-                <li>To review your requirements and respond to your project inquiry</li>
+                <li>To review your requirements and respond to your project enquiry</li>
                 <li>To prepare tailored strategy proposals, timelines, and pricing quotes</li>
                 <li>To communicate with you via email or WhatsApp regarding your request</li>
-                <li>To protect our inquiry form from automated spam and abuse</li>
+                <li>To protect our enquiry form from automated spam and abuse</li>
               </ul>
               <p>We do not sell, rent, or trade your personal contact details to third-party data brokers.</p>
             </section>
@@ -114,7 +114,7 @@ export function Privacy() {
                 5. Data Storage &amp; Retention
               </h2>
               <p>
-                Inquiry submissions are stored in access-restricted infrastructure and delivered to our team inbox so we can follow up on your request. We retain inquiry records only for as long as needed to evaluate potential work, maintain active client relationships, or satisfy legal and accounting obligations.
+                Enquiry submissions are stored in access-restricted infrastructure and delivered to our team inbox so we can follow up on your request. We retain enquiry records only for as long as needed to evaluate potential work, maintain active client relationships, or satisfy legal and accounting obligations.
               </p>
             </section>
 
@@ -138,7 +138,7 @@ export function Privacy() {
                 7. Contact for Data Requests &amp; Grievances
               </h2>
               <p>
-                To request access, correction, or deletion of your inquiry data, or to raise any privacy concern, please email us at{' '}
+                To request access, correction, or deletion of your enquiry data, or to raise any privacy concern, please email us at{' '}
                 <a
                   href={`mailto:${siteConfig.email}`}
                   className="text-lime hover:text-lime-hover underline underline-offset-4"

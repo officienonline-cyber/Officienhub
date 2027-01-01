@@ -115,3 +115,93 @@
 ::-webkit-scrollbar-thumb:hover {
   background: var(--color-lime);
 }
+
+/* Lime outlines disappear on light sections. */
+[data-surface='light'] :focus-visible {
+  outline-color: var(--color-charcoal);
+}
+
+[data-surface='light'] [data-surface='dark'] :focus-visible {
+  outline-color: var(--color-lime);
+}
+
+/*
+ * Stretchy buttons. The fill sits on a pseudo-element, so it can stretch like
+ * elastic while the label stays sharp. Set --fill and --line on the button.
+ */
+.stretch {
+  position: relative;
+  isolation: isolate;
+}
+
+.stretch::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  border: 1px solid var(--line, transparent);
+  background: var(--fill, transparent);
+  transition:
+    scale 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.stretch .stretch-arrow {
+  transition: translate 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.stretch:active::before {
+  scale: 0.96 0.92;
+}
+
+@media (hover: hover) {
+  .stretch:hover::before {
+    scale: var(--pull, 1.07) 1;
+    animation: stretch-pull 0.55s ease-out;
+  }
+
+  .stretch:hover .stretch-arrow {
+    translate: 4px -2px;
+  }
+
+  .stretch:active::before {
+    scale: 0.98 0.92;
+    animation: none;
+  }
+}
+
+/* Full-width buttons need a smaller pull to stay inside their card. */
+.stretch.w-full {
+  --pull: 1.025;
+}
+
+@keyframes stretch-pull {
+  0% {
+    scale: 1 1;
+  }
+  35% {
+    scale: calc(var(--pull, 1.07) + 0.06) 0.86;
+  }
+  65% {
+    scale: calc(var(--pull, 1.07) - 0.03) 1.06;
+  }
+  100% {
+    scale: var(--pull, 1.07) 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stretch::before,
+  .stretch:hover::before,
+  .stretch:active::before {
+    animation: none;
+    transition: none;
+    scale: none;
+  }
+
+  .stretch:hover .stretch-arrow {
+    translate: none;
+  }
+}

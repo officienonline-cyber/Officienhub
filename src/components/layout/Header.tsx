@@ -8,8 +8,9 @@ import {
   type MouseEvent,
 } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { motion, useScroll } from 'framer-motion';
 import { Menu, X } from 'lucide-react';
-import { Button, Container, Logo } from '../ui';
+import { Button, Container, Logo, StretchPill } from '../ui';
 import { navCta, navItems } from '../../content';
 import { cn } from '../../lib/cn';
 
@@ -21,9 +22,19 @@ function extractSectionId(href: string): string {
   return href.replace(/^\/?#/, '');
 }
 
+/** Menu item to light up for sections that are not in the menu themselves. */
+const SECTION_OWNER: Record<string, string> = {
+  'trusted-by': 'hero',
+  process: 'about',
+  results: 'work',
+  testimonials: 'pricing',
+  contact: 'pricing',
+};
+
 export function Header() {
   const location = useLocation();
   const navigate = useNavigate();
+  const { scrollYProgress } = useScroll();
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [contactOpen, setContactOpen] = useState(false);
@@ -31,6 +42,7 @@ export function Header() {
   const [headerHidden, setHeaderHidden] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState<string>('hero');
+  const [hoveredSection, setHoveredSection] = useState<string | null>(null);
 
   const lastScrollY = useRef(0);
   const suppressHideUntilRef = useRef(0);
@@ -80,47 +92,24 @@ export function Header() {
       return;
     }
 
-    const sectionIds = navItems.map((item) => extractSectionId(item.href));
-    const visibleRatios = new Map<string, number>();
-
+    // Whichever section crosses a line near the top third is the current one.
     const observer = new IntersectionObserver(
       (entries) => {
+        // A menu click already chose the target; ignore what we scroll past.
+        if (Date.now() < suppressHideUntilRef.current) return;
         for (const entry of entries) {
           if (entry.isIntersecting) {
-            visibleRatios.set(entry.target.id, entry.intersectionRatio);
-          } else {
-            visibleRatios.delete(entry.target.id);
-          }
-        }
-
-        if (visibleRatios.size > 0) {
-          let bestId = '';
-          let bestRatio = -1;
-          for (const id of sectionIds) {
-            const ratio = visibleRatios.get(id);
-            if (ratio !== undefined && ratio > bestRatio) {
-              bestRatio = ratio;
-              bestId = id;
-            }
-          }
-          if (bestId) {
-            setActiveSection(bestId);
+            setActiveSection(SECTION_OWNER[entry.target.id] ?? entry.target.id);
           }
         }
       },
-      {
-        rootMargin: '-20% 0px -55% 0px',
-        threshold: [0, 0.25, 0.5, 0.75, 1],
-      }
+      { rootMargin: '-35% 0px -64% 0px' }
     );
 
     const observeAll = () => {
-      for (const id of sectionIds) {
-        const el = document.getElementById(id);
-        if (el) {
-          observer.observe(el);
-        }
-      }
+      document
+        .querySelectorAll('#main-content > section[id]')
+        .forEach((el) => observer.observe(el));
     };
 
     observeAll();
@@ -134,7 +123,7 @@ export function Header() {
       : null;
 
     if (mainEl && mutationObserver) {
-      mutationObserver.observe(mainEl, { childList: true, subtree: true });
+      mutationObserver.observe(mainEl, { childList: true });
     }
 
     return () => {
@@ -208,7 +197,7 @@ export function Header() {
         if (el) {
           el.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
-        setActiveSection(targetId);
+        setActiveSection(SECTION_OWNER[targetId] ?? targetId);
         navigate(`/#${targetId}`, { replace: true });
       } else {
         navigate(`/#${targetId}`);
@@ -235,8 +224,8 @@ export function Header() {
           'sticky top-0 z-40 w-full transition-all duration-300 border-b',
           headerHidden ? '-translate-y-full' : 'translate-y-0',
           scrolled
-            ? 'bg-charcoal/90 backdrop-blur-md border-white/10 shadow-lg shadow-black/25'
-            : 'bg-charcoal/75 backdrop-blur-sm border-white/5'
+            ? 'bg-charcoal border-white/10 shadow-lg shadow-black/25'
+            : 'bg-charcoal border-transparent'
         )}
       >
         <Container className="flex h-18 items-center justify-between gap-4">
@@ -246,27 +235,34 @@ export function Header() {
             aria-label="Officien Hub home"
             className="shrink-0 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-lime"
           >
-            <Logo size="md" showDot />
+            <Logo size="md" />
           </a>
 
           {/* Desktop Navigation */}
-          <nav aria-label="Primary" className="hidden lg:flex items-center gap-1">
+          <nav aria-label="Primary" className="relative hidden lg:flex items-center gap-1" onPointerLeave={() => setHoveredSection(null)}>
+            <StretchPill
+              target={hoveredSection ?? (location.pathname === '/' ? activeSection || null : null)}
+              className="bg-lime"
+            />
             {navItems.map((item) => {
               const sectionId = extractSectionId(item.href);
               const isActive =
                 location.pathname === '/' && activeSection === sectionId;
+              const isLit = (hoveredSection ?? (isActive ? sectionId : null)) === sectionId;
 
               return (
                 <a
                   key={item.href}
+                  data-pill={sectionId}
+                  onPointerEnter={(event) =>
+                    event.pointerType === 'mouse' && setHoveredSection(sectionId)
+                  }
                   href={`/${item.href}`}
                   onClick={handleHashClick(item.href)}
                   aria-current={isActive ? 'true' : undefined}
                   className={cn(
-                    'relative px-3.5 py-2 text-sm font-medium rounded-full transition-colors',
-                    isActive
-                      ? 'text-lime bg-white/5'
-                      : 'text-offwhite/80 hover:text-offwhite hover:bg-white/5'
+                    'relative rounded-full px-4 py-2.5 text-sm font-semibold transition-colors duration-300',
+                    isLit ? 'text-charcoal' : 'text-offwhite/85'
                   )}
                 >
                   {item.label}
@@ -296,12 +292,18 @@ export function Header() {
               aria-expanded={mobileOpen}
               aria-controls="mobile-nav-drawer"
               aria-label="Open navigation menu"
-              className="lg:hidden inline-flex items-center justify-center w-10 h-10 rounded-full border border-white/15 bg-charcoal-light text-offwhite hover:border-lime hover:text-lime transition-colors cursor-pointer"
+              className="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-full border border-white/15 bg-charcoal-light text-offwhite hover:border-lime hover:text-lime transition-colors cursor-pointer"
             >
               <Menu className="w-5 h-5" aria-hidden="true" />
             </button>
           </div>
         </Container>
+        {/* The signal line: how far along the page you are */}
+        <motion.div
+          aria-hidden="true"
+          style={{ scaleX: scrollYProgress }}
+          className="absolute inset-x-0 -bottom-px h-0.5 origin-left bg-lime"
+        />
       </header>
 
       {/* Mobile Navigation Drawer */}
@@ -330,14 +332,14 @@ export function Header() {
                   onClick={handleHashClick('#hero')}
                   aria-label="Officien Hub home"
                 >
-                  <Logo size="sm" showDot />
+                  <Logo size="sm" />
                 </a>
                 <button
                   ref={closeButtonRef}
                   type="button"
                   onClick={() => setMobileOpen(false)}
                   aria-label="Close navigation menu"
-                  className="inline-flex items-center justify-center w-9 h-9 rounded-full border border-white/15 text-offwhite hover:border-lime hover:text-lime transition-colors cursor-pointer"
+                  className="inline-flex items-center justify-center w-11 h-11 rounded-full border border-white/15 text-offwhite hover:border-lime hover:text-lime transition-colors cursor-pointer"
                 >
                   <X className="w-5 h-5" aria-hidden="true" />
                 </button>
@@ -356,10 +358,10 @@ export function Header() {
                       onClick={handleHashClick(item.href)}
                       aria-current={isActive ? 'true' : undefined}
                       className={cn(
-                        'px-4 py-3 rounded-xl font-display text-base font-medium transition-colors flex items-center justify-between',
+                        'stretch [--pull:1.02] px-4 py-3 rounded-xl font-display text-lg font-medium transition-colors flex items-center justify-between',
                         isActive
-                          ? 'bg-lime/15 text-lime border border-lime/30'
-                          : 'text-offwhite hover:bg-white/5 hover:text-lime'
+                          ? '[--fill:var(--color-lime)] text-charcoal'
+                          : 'text-offwhite hover:[--fill:rgb(255_255_255/0.08)] active:[--fill:rgb(255_255_255/0.12)]'
                       )}
                     >
                       <span>{item.label}</span>

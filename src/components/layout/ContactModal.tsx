@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { Sparkles, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { contactContent } from '../../content';
 import { ContactForm } from '../sections/ContactForm';
 
@@ -133,28 +133,14 @@ export function ContactModal({ open, onClose }: ContactModalProps) {
                 : { opacity: 0, scale: 0.96, y: 12 }
             }
             transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-            className="relative z-10 max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-3xl border border-white/20 bg-[#151815]/80 text-offwhite shadow-[0_24px_90px_rgba(0,0,0,0.65),0_0_60px_rgba(163,230,53,0.12)] backdrop-blur-2xl focus:outline-none"
+            className="relative z-10 max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-3xl border border-white/20 bg-charcoal text-offwhite shadow-[0_24px_90px_rgba(0,0,0,0.65)] focus:outline-none"
           >
-            {/* Subtle top glass specular highlight */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 top-0 h-32 rounded-t-3xl bg-gradient-to-b from-white/[0.08] via-lime/[0.03] to-transparent"
-            />
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -top-24 right-12 h-48 w-48 rounded-full bg-lime/15 blur-3xl"
-            />
-
             <div className="relative p-6 sm:p-8">
               <div className="mb-6 flex items-start justify-between gap-4 border-b border-white/12 pb-5">
                 <div>
-                  <div className="inline-flex items-center gap-1.5 rounded-full border border-lime/30 bg-lime/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-lime">
-                    <Sparkles className="h-3 w-3" aria-hidden="true" />
-                    <span>{contactContent.eyebrow}</span>
-                  </div>
                   <h2
                     id={titleId}
-                    className="mt-3 font-display text-2xl font-bold tracking-tight text-offwhite sm:text-3xl"
+                    className="font-display text-2xl font-bold tracking-tight text-offwhite sm:text-3xl"
                   >
                     {contactContent.title}
                   </h2>
@@ -166,8 +152,8 @@ export function ContactModal({ open, onClose }: ContactModalProps) {
                 <button
                   type="button"
                   onClick={onClose}
-                  aria-label="Close inquiry popup"
-                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/[0.06] text-offwhite backdrop-blur-md transition-colors hover:border-lime/60 hover:bg-white/10 hover:text-lime cursor-pointer"
+                  aria-label="Close enquiry form"
+                  className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/[0.06] text-offwhite backdrop-blur-md transition-colors hover:border-lime/60 hover:bg-white/10 hover:text-lime cursor-pointer"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>

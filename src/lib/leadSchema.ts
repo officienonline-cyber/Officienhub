@@ -15,22 +15,14 @@ export const INDUSTRY_OPTIONS = [
 ] as const;
 
 export const SERVICE_OPTIONS = [
-  "Social Media Management",
-  "Video Editing & Content Creation",
-  "UGC & Product Ads",
   "AI Automation",
-  "Meta Ads",
+  "AI Agents",
+  "Content Creation",
+  "Digital Marketing",
+  "YouTube Management",
   "Personal Branding",
-  "Website Development",
+  "Social Media Management",
   "Other",
-] as const;
-
-export const BUDGET_OPTIONS = [
-  "Under ₹10,000 / month",
-  "₹10,000 – ₹25,000 / month",
-  "₹25,000 – ₹50,000 / month",
-  "₹50,000+ / month",
-  "Project-based / Custom",
 ] as const;
 
 export const leadSchema = z.object({
@@ -67,11 +59,6 @@ export const leadSchema = z.object({
   services: z
     .array(z.string().trim().min(1).max(100))
     .min(1, "Select at least one service"),
-  monthlyBudget: z
-    .string()
-    .trim()
-    .min(1, "Please select an estimated monthly budget")
-    .max(100, "Monthly budget must be 100 characters or fewer"),
   packageInterest: z.string().trim().max(100).optional(),
   projectDetails: z
     .string()

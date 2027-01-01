@@ -11,11 +11,24 @@ export interface ResultMetric {
 export const resultsMetrics: ResultMetric[] = [];
 
 export const resultsHeading = {
-  eyebrow: 'Why Choose Us',
-  title: 'Creative Thinking. Measurable Execution.',
+  title: 'AI does the legwork. People make the calls.',
   description:
-    'We pair modern AI production workflows with human creative judgment so every campaign stays sharp, consistent and accountable.',
+    'Automation takes on the repetitive part of each job. Our team decides what is worth making and checks it before you see it.',
 } as const;
+
+export interface HandoverItem {
+  /** What AI speeds up. */
+  ai: string;
+  /** What a person decides. */
+  person: string;
+}
+
+export const handovers: HandoverItem[] = [
+  { ai: 'Researches topics and gathers ideas', person: 'We pick the idea worth making' },
+  { ai: 'Drafts the first version of a script', person: 'We write the hook in your voice' },
+  { ai: 'Adapts one piece for several formats', person: 'We design and edit the final cut' },
+  { ai: 'Replies to a new enquiry and logs it', person: 'We step in when it needs a person' },
+];
 
 export interface DifferentiatorItem {
   title: string;
@@ -24,28 +37,13 @@ export interface DifferentiatorItem {
 
 export const differentiators: DifferentiatorItem[] = [
   {
-    title: 'AI-powered production workflows',
+    title: 'One team across content, ads and automation',
     description:
-      'Accelerated research, scripting, content repurposing and lead automation pipelines that eliminate manual bottlenecks.',
+      'The people making your videos work with the people running your ads and building your follow-ups. You brief us once.',
   },
   {
-    title: 'Human-led creative strategy',
+    title: 'Sized to where your business is now',
     description:
-      'Every hook, visual direction and brand voice is guided by experienced strategists and editors—never generic templates.',
-  },
-  {
-    title: 'Custom solutions for each business',
-    description:
-      'Whether you are a local showroom in Rajkot or a global D2C brand, scope and deliverables match your actual stage of growth.',
-  },
-  {
-    title: 'Transparent reporting',
-    description:
-      'Clear monthly performance summaries covering content output, reach, campaign learnings and actionable next steps.',
-  },
-  {
-    title: 'Scalable marketing systems',
-    description:
-      'Connected content, paid acquisition and CRM workflows engineered to grow cleanly as your demand increases.',
+      'A showroom in Rajkot and an online brand selling worldwide need different things, so we scope the work to your stage and add to it as demand grows.',
   },
 ];

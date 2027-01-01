@@ -41,10 +41,9 @@ export interface WorkItem {
 }
 
 export const workHeading = {
-  eyebrow: 'Our Work',
-  title: 'Ideas Into Content. Content Into Impact.',
+  title: 'See how we think.',
   description:
-    'Selected concept reels, carousels and UGC ad blueprints built to demonstrate our creative and technical standards.',
+    'Four concept projects that show how we plan a piece of content. The brands are fictional.',
 } as const;
 
 export const portfolioItems: WorkItem[] = [
@@ -64,10 +63,10 @@ export const portfolioItems: WorkItem[] = [
     challenge:
       'Jewellery feeds often look static and indistinguishable, causing viewers to swipe past new seasonal collections within the first two seconds.',
     strategy:
-      'Open on an immediate macro sparkle frame within 0.4s, layer rhythmic beat-matched transitions, and close with a direct showroom/WhatsApp inquiry prompt.',
+      'Open on an immediate macro sparkle frame within 0.4s, layer rhythmic beat-matched transitions, and close with a direct showroom/WhatsApp enquiry prompt.',
     creativeExecution:
       '9:16 vertical edit with warm-to-lime contrast grading, clean serif-sans title cards, subtle sound design risers and save-worthy styling cues.',
-    posterGradient: 'linear-gradient(155deg, #1C201C 0%, #2B331F 52%, #151815 100%)',
+    posterGradient: 'linear-gradient(145deg, #0F2C5C, #2A68C4)',
     accentColor: '#A3E635',
     isPlaceholder: true,
   },
@@ -90,7 +89,7 @@ export const portfolioItems: WorkItem[] = [
       'Extract 30-second insights from a single 20-minute monthly founder interview and package each clip around one buyer question.',
     creativeExecution:
       'Dynamic reframing, crisp kinetic captions for sound-off viewing, visual B-roll callouts and cohesive lower-third framing.',
-    posterGradient: 'linear-gradient(160deg, #181D1A 0%, #212A24 55%, #0E100E 100%)',
+    posterGradient: 'linear-gradient(145deg, #33246E, #7A63D8)',
     accentColor: '#B4F04D',
     isPlaceholder: true,
   },
@@ -113,7 +112,7 @@ export const portfolioItems: WorkItem[] = [
       'Lead with a bold curiosity hook on Slide 1, use scannable comparison visuals across Slides 2–5, and end with a clear routine checklist.',
     creativeExecution:
       '1080×1080 modular grid typography, high-contrast callout badges, ingredient spec cards and consistent brand framing.',
-    posterGradient: 'linear-gradient(140deg, #212621 0%, #2C3626 50%, #151815 100%)',
+    posterGradient: 'linear-gradient(145deg, #7DB9FF, #D6EAFF)',
     accentColor: '#A3E635',
     isPlaceholder: true,
   },
@@ -136,7 +135,7 @@ export const portfolioItems: WorkItem[] = [
       'Script one core body demonstration paired with three distinct opening hooks (pain point, curiosity, comparison) to isolate winning creative.',
     creativeExecution:
       '9:16 handheld creator pacing, product-in-hand demo cuts, bold retention subtitles and clear offer end-card.',
-    posterGradient: 'linear-gradient(165deg, #1E241C 0%, #2E3B21 48%, #151815 100%)',
+    posterGradient: 'linear-gradient(145deg, #FF9C78, #FFD3BD)',
     accentColor: '#A3E635',
     isPlaceholder: true,
   },

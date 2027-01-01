@@ -20,7 +20,4 @@ export const siteConfig = {
     metaPixelId: import.meta.env.VITE_META_PIXEL_ID || "",
   },
   turnstileSiteKey: import.meta.env.VITE_TURNSTILE_SITE_KEY || "",
-  // OWNER CHECK: Confirm GST, ad spend, UGC talent fees, and third-party software exclusions before launch.
-  pricingNote:
-    "Prices exclude GST, ad spend, UGC talent fees and third-party software unless stated otherwise.",
 } as const;

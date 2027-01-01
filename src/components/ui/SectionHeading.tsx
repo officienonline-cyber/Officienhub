@@ -1,7 +1,6 @@
 import { cn } from "../../lib/cn";
 
 export interface SectionHeadingProps {
-  eyebrow?: string;
   title: string;
   description?: string;
   align?: "left" | "center";
@@ -10,7 +9,6 @@ export interface SectionHeadingProps {
 }
 
 export function SectionHeading({
-  eyebrow,
   title,
   description,
   align = "left",
@@ -28,28 +26,9 @@ export function SectionHeading({
         className
       )}
     >
-      {eyebrow && (
-        <div
-          className={cn(
-            "mb-4 inline-flex items-center gap-2 rounded-full border px-3.5 py-1 text-xs font-semibold uppercase tracking-[0.14em]",
-            isDark
-              ? "border-lime/30 bg-lime/10 text-lime"
-              : "border-charcoal/15 bg-charcoal/5 text-charcoal"
-          )}
-        >
-          <span
-            aria-hidden="true"
-            className={cn(
-              "h-1.5 w-1.5 rounded-full",
-              isDark ? "bg-lime" : "bg-charcoal"
-            )}
-          />
-          <span>{eyebrow}</span>
-        </div>
-      )}
       <h2
         className={cn(
-          "font-display text-3xl font-bold tracking-tight sm:text-4xl lg:text-[2.75rem] lg:leading-[1.12]",
+          "font-display text-balance text-4xl font-bold leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl lg:leading-[1.04]",
           isDark ? "text-offwhite" : "text-charcoal"
         )}
       >

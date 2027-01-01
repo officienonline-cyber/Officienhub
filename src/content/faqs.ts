@@ -5,71 +5,93 @@ export interface FaqItem {
 }
 
 export const faqsHeading = {
-  eyebrow: 'FAQs',
-  title: "Questions? We've Got Answers.",
-  description:
-    'Clear answers on how we work, pricing, deliverables and timelines.',
+  title: 'Questions before you start.',
+  description: 'How we work, how quotes work and what you get.',
 } as const;
 
 export const faqs: FaqItem[] = [
   {
+    id: 'services-offered',
+    question: 'What does Officien Hub do?',
+    answer:
+      'We offer seven services: AI Automation, AI Agents, Content Creation, Digital Marketing, YouTube Management, Founder Personal Branding and Social Media Management. You can book one or combine several in a monthly plan.',
+  },
+  {
     id: 'who-officien-hub-works-with',
-    question: 'What types of businesses does Officien Hub work with?',
+    question: 'What types of businesses do you work with?',
     answer:
-      'Based in Rajkot, Gujarat, we partner with local businesses, Indian D2C brands, and global founders across retail, jewellery, food & beverage, real estate, education, healthcare, manufacturing, professional services and creator-led brands.',
+      'We are based in Rajkot, Gujarat, and work with local businesses, Indian D2C brands and founders around the world. That includes retail, jewellery, food and beverage, real estate, education, healthcare, manufacturing, professional services and creators.',
   },
   {
-    id: 'starter-plan-scope',
-    question: 'What is included in the ₹7,000/month Starter plan?',
+    id: 'custom-quotes',
+    question: 'How do I get a price?',
     answer:
-      'The Starter plan includes a monthly content calendar, 12 custom social media posts, 4 edited Reels or Shorts, captions and hashtag strategy, scheduled publishing, account management and a monthly performance summary. GST, paid ad spend, UGC talent fees and third-party software are excluded.',
+      'Send the form with the services you need and a few details about your business. We review it personally and reply within one business day with the next step and a quote for your scope.',
   },
   {
-    id: 'custom-growth-scale-quotes',
-    question: 'How are Growth and Scale plans priced?',
+    id: 'plan-differences',
+    question: 'What is the difference between Starter, Growth and the Full Plan?',
     answer:
-      'Growth and Scale plans are custom-quoted after a discovery call based on your monthly content volume, number of platforms, ad management requirements, website/SEO scope and AI automation complexity.',
+      'Starter covers a monthly content calendar, 12 social media posts, 4 edited Reels or Shorts, captions, scheduled publishing and a monthly summary. Growth moves up to 16 posts and 8 Reels or Shorts across two platforms, and adds Meta Ads management, ad creative testing and a review call every two weeks. The Full Plan includes everything in Growth, plus 4 long-form YouTube videos, founder personal branding, one AI automation or agent, priority support and a weekly review call.',
+  },
+  {
+    id: 'maintenance-plans',
+    question: 'What do the maintenance plans cover?',
+    answer:
+      'They keep systems that are already live in working order. Automation Care covers workflow monitoring, fixes when a connection breaks, message and rule updates, and a monthly activity summary. Full Care adds AI agent review and retraining, priority support and a monthly improvement call.',
   },
   {
     id: 'standalone-addon-services',
-    question: 'Can we book individual posts, video edits or add-ons without a full retainer?',
+    question: 'Can I book a single post or video without a monthly plan?',
     answer:
-      'Yes. You can add standalone deliverables or test our studio with individual items such as simple posts (from ₹300), premium posts (from ₹500), festival/carousel creatives (from ₹700), video editing (from ₹599 for 15s, ₹999 for 30s, ₹1,999 for 60s), additional platforms (₹2,000/month) and Meta Ads management (from ₹7,000/month).',
+      'Yes. We take on single posts, carousels, festival creatives and video edits. Tell us what you need in the form and we will quote for that piece of work.',
+  },
+  {
+    id: 'ai-agents',
+    question: 'What is an AI agent, and how is it different from automation?',
+    answer:
+      'An automation follows set steps, such as saving an enquiry to your CRM and sending a WhatsApp follow-up. An AI agent holds a conversation: it answers questions from your own business information, takes bookings and hands over to your team when a person is needed.',
+  },
+  {
+    id: 'ai-automation-prerequisites',
+    question: 'What do you need from me to set up WhatsApp and CRM automation?',
+    answer:
+      'On the discovery call we map where your enquiries come from, your WhatsApp Business setup, and the CRM or spreadsheets you already use. We then build and connect the workflows for you. Any third-party platform or API subscriptions are billed at cost.',
+  },
+  {
+    id: 'youtube-management',
+    question: 'How does YouTube management work?',
+    answer:
+      'You record, and we run the channel around your recordings. That means topic research, scripts, long-form and Shorts editing, thumbnails, titles, descriptions, publishing and channel reporting. The Full Plan includes 4 long-form videos a month.',
   },
   {
     id: 'ai-and-human-creative',
-    question: 'How do you combine AI workflows with human creativity?',
+    question: 'Will my content look AI-generated?',
     answer:
-      'We use AI to accelerate research, ideation, scripting drafts, repurposing and automated lead/CRM workflows. Every creative direction, visual design, video edit and campaign decision is led and quality-checked by our human team so your brand never feels generic.',
+      'We use AI to speed up research, first drafts, repurposing and lead follow-up. People lead every creative direction, design, video edit and campaign decision, and check the work before it reaches you.',
   },
   {
     id: 'onboarding-and-turnaround',
-    question: 'How quickly can we get started and what is the typical turnaround?',
+    question: 'How quickly can we start?',
     answer:
-      'Onboarding typically takes 3 to 5 business days after your discovery call and brand asset handover. Once aligned on your monthly calendar, content batches are delivered on a structured weekly schedule with clear review windows.',
+      'Onboarding usually takes 3 to 5 business days after your discovery call and the handover of your brand files. Once the monthly calendar is agreed, content arrives on a weekly schedule with set review windows.',
   },
   {
     id: 'revisions-process',
     question: 'How many rounds of revisions are included?',
     answer:
-      'Each deliverable includes two structured rounds of revisions. Because we align on brand guidelines, tone and visual references upfront, most assets are approved smoothly on the first or second pass.',
+      'Each deliverable includes two structured rounds of revisions. We agree on brand guidelines, tone and visual references first, so changes stay focused.',
   },
   {
     id: 'content-and-system-ownership',
-    question: 'Who owns the rights to the content and automation workflows created?',
+    question: 'Who owns the content and automations you make?',
     answer:
-      'You retain full ownership of all final approved graphics, edited videos, ad creatives, copy and custom workflows built for your business once corresponding invoices are settled.',
+      'You do. All final approved graphics, videos, ad creatives, copy and custom workflows built for your business are yours once the invoices for them are settled.',
   },
   {
     id: 'meta-ads-spend-and-reporting',
     question: 'Is ad budget included in Meta Ads management?',
     answer:
-      'No—your Meta Ads media budget is paid directly to Meta from your own ad account so you keep complete billing transparency. Our management fee starts from ₹7,000/month or is scoped into a custom Growth/Scale plan.',
-  },
-  {
-    id: 'ai-automation-prerequisites',
-    question: 'What is needed to set up WhatsApp and CRM AI automation?',
-    answer:
-      'During discovery, we map your inquiry sources, WhatsApp Business setup and existing CRM or spreadsheet tools. We configure the integration and automated workflows for you, while any third-party platform or API subscriptions remain billed at cost.',
+      'No. You pay your ad budget directly to Meta from your own ad account, so the billing stays visible to you. Our management fee is quoted separately, and ads management is part of the Growth and Full Plans.',
   },
 ];

@@ -37,9 +37,6 @@ export function buildLeadFallbackWhatsAppUrl(
   if (details.services && details.services.length > 0) {
     lines.push(`Services: ${details.services.join(", ")}`);
   }
-  if (details.monthlyBudget) {
-    lines.push(`Budget: ${details.monthlyBudget}`);
-  }
   if (details.packageInterest) {
     lines.push(`Plan: ${details.packageInterest}`);
   }

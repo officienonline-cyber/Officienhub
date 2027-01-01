@@ -38,9 +38,9 @@ export {
 export {
   pricingHeading,
   pricingTiers,
-  addonPrices,
+  planGroups,
+  type PlanGroup,
   type PricingTier,
-  type AddonPrice,
 } from './pricing';
 
 export {
@@ -61,7 +61,6 @@ export {
   heroContent,
   aboutContent,
   contactContent,
-  finalCtaContent,
   footerContent,
   type NavItem,
 } from './siteCopy';

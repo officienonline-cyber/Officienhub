@@ -62,7 +62,7 @@ export function Terms() {
                 1. Agency Scope &amp; Proposals
               </h2>
               <p>
-                {siteConfig.legalName} provides social media management, short-form and brand content creation, UGC ad creative, AI workflow automation, performance marketing, personal branding, and website/SEO services.
+                {siteConfig.legalName} provides social media management, short-form and brand content creation, UGC ad creative, AI workflow automation and AI agents, digital marketing, YouTube management, website and automation maintenance, personal branding, and website/SEO services.
               </p>
               <p>
                 Information on this website is for general informational purposes and does not constitute a binding offer. Specific deliverables, revision rounds, timelines, and fees are governed by the written proposal or statement of work agreed between {siteConfig.legalName} and the client.

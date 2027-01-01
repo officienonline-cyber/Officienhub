@@ -1,92 +1,151 @@
-import { motion, useReducedMotion } from 'framer-motion';
-import { processHeading, processSteps } from '../../content';
-import { Card, Container, Reveal, Section, SectionHeading } from '../ui';
+import { useRef } from 'react';
+import {
+  motion,
+  useReducedMotion,
+  useScroll,
+  useTransform,
+  type MotionValue,
+} from 'framer-motion';
+import { processHeading, processSteps, type ProcessStep } from '../../content';
+import { ProcessStage, ProcessStill } from '../motion/ProcessVisual';
+import { useMediaQuery } from '../../hooks/useMediaQuery';
+import { Container, Section, SectionHeading } from '../ui';
+
+const STEP_COUNT = processSteps.length;
+/** Steps that are not current stay above 4.5:1 on charcoal. */
+const RESTING = 0.55;
+const FADE = 0.05;
+
+function PinnedStep({
+  step,
+  index,
+  progress,
+}: {
+  step: ProcessStep;
+  index: number;
+  progress: MotionValue<number>;
+}) {
+  const start = index / STEP_COUNT;
+  const end = (index + 1) / STEP_COUNT;
+  const opacity = useTransform(progress, (value) => {
+    const arriving = index === 0 ? 1 : (value - start + FADE) / FADE;
+    const leaving = index === STEP_COUNT - 1 ? 1 : (end - value) / FADE;
+    const amount = Math.min(1, Math.max(0, Math.min(arriving, leaving)));
+    return RESTING + (1 - RESTING) * amount;
+  });
+  const nodeScale = useTransform(
+    progress,
+    [start - 0.02, start + 0.02],
+    index === 0 ? [1, 1] : [0, 1]
+  );
+
+  return (
+    <li className="relative flex-1 pl-12">
+      <span aria-hidden="true" className="absolute -left-[7px] top-2 h-4 w-4 bg-[#33496B]">
+        <motion.span style={{ scale: nodeScale }} className="block h-full w-full bg-lime" />
+      </span>
+      <motion.div style={{ opacity }}>
+        <h3 className="text-3xl font-bold text-offwhite [@media(max-height:720px)]:text-2xl">{step.title}</h3>
+        <p className="mt-2 max-w-md text-base leading-relaxed text-offwhite [@media(max-height:720px)]:mt-1 [@media(max-height:720px)]:max-w-lg [@media(max-height:720px)]:text-sm">
+          {step.description}
+        </p>
+      </motion.div>
+    </li>
+  );
+}
+
+function PinnedProcess() {
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ['start start', 'end end'],
+  });
+
+  return (
+    <div ref={ref} className="relative h-[280vh]">
+      <div className="sticky top-0 flex h-screen items-center">
+        <Container className="grid grid-cols-12 items-center gap-12">
+          <div className="relative col-span-6 h-[min(74vh,40rem)] [@media(max-height:720px)]:h-[80vh]">
+            <div aria-hidden="true" className="absolute left-0 top-2 h-full w-0.5 bg-white/15">
+              <motion.div
+                style={{ scaleY: scrollYProgress }}
+                className="h-full w-full origin-top bg-lime"
+              />
+            </div>
+            <ol className="flex h-full flex-col">
+              {processSteps.map((step, index) => (
+                <PinnedStep
+                  key={step.title}
+                  step={step}
+                  index={index}
+                  progress={scrollYProgress}
+                />
+              ))}
+            </ol>
+          </div>
+          <div className="col-span-6 flex justify-end">
+            <div className="aspect-square w-full max-w-[min(68vh,36rem)]">
+              <ProcessStage progress={scrollYProgress} />
+            </div>
+          </div>
+        </Container>
+      </div>
+    </div>
+  );
+}
+
+function ListedProcess() {
+  const ref = useRef<HTMLDivElement>(null);
+  const prefersReducedMotion = useReducedMotion();
+  const { scrollYProgress } = useScroll({
+    target: ref,
+    offset: ['start 0.7', 'end 0.7'],
+  });
+
+  return (
+    <Container className="mt-14">
+      <div ref={ref} className="relative">
+        <div aria-hidden="true" className="absolute left-0 top-0 h-full w-0.5 bg-white/15">
+          <motion.div
+            style={{ scaleY: prefersReducedMotion ? 1 : scrollYProgress }}
+            className="h-full w-full origin-top bg-lime"
+          />
+        </div>
+        <ol className="space-y-14">
+          {processSteps.map((step, index) => (
+            <li
+              key={step.title}
+              className="grid gap-6 pl-7 sm:grid-cols-[9rem_1fr] sm:items-center sm:gap-10 sm:pl-10"
+            >
+              <ProcessStill step={index} className="h-28 w-28 sm:h-36 sm:w-36" />
+              <div>
+                <h3 className="text-2xl font-bold text-offwhite sm:text-3xl">{step.title}</h3>
+                <p className="mt-2 max-w-xl text-base leading-relaxed text-[#B4C3DA]">
+                  {step.description}
+                </p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </Container>
+  );
+}
 
 export function Process() {
   const prefersReducedMotion = useReducedMotion();
+  const hasRoom = useMediaQuery('(min-width: 1024px) and (min-height: 540px)');
+  const pinned = hasRoom && !prefersReducedMotion;
 
   return (
-    <Section id="process" variant="dark">
+    <Section id="process" tone="navy" after="peach" className={pinned ? 'lg:pb-0' : undefined}>
       <Container>
-        <Reveal>
-          <SectionHeading
-            eyebrow={processHeading.eyebrow}
-            title={processHeading.title}
-            description={processHeading.description}
-          />
-        </Reveal>
-
-        <div className="relative mt-14">
-          <ol className="grid grid-cols-1 gap-6 lg:grid-cols-4 lg:gap-6">
-            {processSteps.map((step, index) => {
-              const isLast = index === processSteps.length - 1;
-
-              return (
-                <li key={step.number} className="relative pl-16 lg:pl-0">
-                  {/* Mobile/Tablet vertical connector between step circles (< lg) */}
-                  {!isLast && (
-                    <div
-                      aria-hidden="true"
-                      className="pointer-events-none absolute left-[23px] top-12 -bottom-6 w-px bg-gradient-to-b from-lime/60 via-white/20 to-lime/35 lg:hidden"
-                    />
-                  )}
-
-                  <Reveal delay={index * 0.08} className="flex h-full flex-col">
-                    {/* Node row: circle + desktop connector to next step */}
-                    <div className="absolute left-0 top-0 lg:relative lg:mb-6 lg:flex lg:items-center">
-                      <div className="relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-lime/50 bg-charcoal-deep font-display text-sm font-bold tracking-wider text-lime shadow-[0_0_24px_rgba(163,230,53,0.18)]">
-                        {step.number}
-                      </div>
-
-                      {!isLast && (
-                        <div
-                          aria-hidden="true"
-                          className="pointer-events-none hidden h-px flex-1 lg:block lg:w-[calc(100%-3rem+1.5rem)] lg:-mr-6 bg-white/15"
-                        >
-                          {prefersReducedMotion ? (
-                            <div className="h-full w-full bg-gradient-to-r from-lime/70 to-lime/35" />
-                          ) : (
-                            <motion.div
-                              initial={{ scaleX: 0 }}
-                              whileInView={{ scaleX: 1 }}
-                              viewport={{ once: true, amount: 0.3 }}
-                              transition={{
-                                duration: 0.55,
-                                delay: index * 0.14,
-                                ease: [0.22, 1, 0.36, 1],
-                              }}
-                              style={{ transformOrigin: 'left center' }}
-                              className="h-full w-full bg-gradient-to-r from-lime/80 via-lime/50 to-lime/70"
-                            />
-                          )}
-                        </div>
-                      )}
-                    </div>
-
-                    <Card
-                      variant="dark"
-                      hoverable
-                      className="flex h-full flex-1 flex-col justify-between border-white/10"
-                    >
-                      <div>
-                        <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-lime">
-                          Step {step.number}
-                        </span>
-                        <h3 className="mt-2 font-display text-xl font-bold tracking-tight text-offwhite">
-                          {step.title}
-                        </h3>
-                        <p className="mt-3 text-sm leading-relaxed text-muted">
-                          {step.description}
-                        </p>
-                      </div>
-                    </Card>
-                  </Reveal>
-                </li>
-              );
-            })}
-          </ol>
-        </div>
+        <SectionHeading
+          title={processHeading.title}
+          description={processHeading.description}
+        />
       </Container>
+      {pinned ? <PinnedProcess /> : <ListedProcess />}
     </Section>
   );
 }

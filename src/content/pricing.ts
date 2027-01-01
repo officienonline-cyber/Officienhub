@@ -1,8 +1,9 @@
+export type PlanGroup = 'growth' | 'care';
+
 export interface PricingTier {
   id: string;
+  group: PlanGroup;
   name: string;
-  price: string;
-  cadence?: string;
   description: string;
   badge?: string;
   features: string[];
@@ -10,112 +11,101 @@ export interface PricingTier {
   preselectService: string;
 }
 
-export interface AddonPrice {
-  service: string;
-  startingPrice: string;
-  note?: string;
-}
-
 export const pricingHeading = {
-  eyebrow: 'Transparent Pricing',
-  title: 'Plans Built for Every Stage of Growth.',
+  title: 'Monthly plans, quoted for your business.',
   description:
-    'Start with structured monthly content management or request a custom growth & automation stack.',
+    'Start from the plan closest to what you need. Tell us about your business and we send you a custom quote.',
 } as const;
+
+export const planGroups: { id: PlanGroup; label: string; description: string }[] = [
+  {
+    id: 'growth',
+    label: 'Growth retainers',
+    description: 'Content, marketing and automation delivered every month.',
+  },
+  {
+    id: 'care',
+    label: 'Maintenance retainers',
+    description: 'Monitoring, updates and fixes for systems that are already live.',
+  },
+];
 
 export const pricingTiers: PricingTier[] = [
   {
     id: 'starter',
+    group: 'growth',
     name: 'Starter',
-    price: '₹7,000',
-    cadence: '/ month',
-    description:
-      'Structured monthly social media management and consistent visual content for growing brands.',
-    badge: 'Recommended',
+    description: 'A consistent social presence for a growing local business.',
     features: [
-      'Monthly content calendar & creative planning',
-      '12 custom social media posts & graphics',
-      '4 edited short-form Reels / Shorts',
-      'Captions, keywords & targeted hashtags',
-      'Scheduled publishing & account management',
-      'Monthly performance summary report',
+      'Monthly content calendar',
+      '12 social media posts',
+      '4 edited Reels or Shorts',
+      'Captions and scheduled publishing',
+      'Monthly performance summary',
     ],
-    ctaLabel: 'Choose Starter',
+    ctaLabel: 'Get a quote',
     preselectService: 'Social Media Management',
   },
   {
     id: 'growth',
+    group: 'growth',
     name: 'Growth',
-    price: 'Custom Quote',
-    description:
-      'Expanded content production, UGC ad creatives and Meta Ads management built to drive qualified demand.',
+    description: 'More content, plus ads to bring in enquiries.',
     features: [
-      'Higher-volume posts, carousels & Reels',
-      'UGC-style & product ad creative production',
-      'Meta Ads strategy, setup & audience targeting',
-      'Ongoing creative testing & conversion tracking',
-      'Bi-weekly performance review & optimization',
+      '16 social media posts',
+      '8 edited Reels or Shorts',
+      'Publishing on two platforms',
+      'Meta Ads management',
+      'Ad creative testing',
+      'Review call every two weeks',
     ],
-    ctaLabel: 'Get Growth Plan',
-    preselectService: 'Meta Ads',
+    ctaLabel: 'Get a quote',
+    preselectService: 'Digital Marketing',
   },
   {
-    id: 'scale',
-    name: 'Scale',
-    price: 'Custom Quote',
-    description:
-      'Full-stack creative, founder branding, high-converting web presence and custom AI automation workflows.',
+    id: 'full',
+    group: 'growth',
+    name: 'Full Plan',
+    description: 'Content, YouTube, founder branding, ads and AI, run by one team.',
+    badge: 'Everything included',
     features: [
-      'Multi-platform content & personal branding',
-      'AI lead qualification & WhatsApp workflows',
-      'CRM integration & automated follow-ups',
-      'Conversion-focused landing pages & SEO',
-      'Dedicated strategy cadence & custom reporting',
+      'Everything in Growth',
+      '4 long-form YouTube videos',
+      'Founder personal branding',
+      'One AI automation or agent, built and managed',
+      'Priority support',
+      'Weekly review call',
     ],
-    ctaLabel: 'Talk to Our Team',
+    ctaLabel: 'Get a quote',
     preselectService: 'AI Automation',
   },
-];
-
-export const addonPrices: AddonPrice[] = [
   {
-    service: 'Simple social media post',
-    startingPrice: '₹300',
-    note: 'Single static graphic aligned to your brand style',
+    id: 'automation-care',
+    group: 'care',
+    name: 'Automation Care',
+    description: 'Keep your WhatsApp and CRM workflows working.',
+    features: [
+      'Workflow monitoring',
+      'Fixes when a connection breaks',
+      'Message and rule updates',
+      'Monthly activity summary',
+    ],
+    ctaLabel: 'Get a quote',
+    preselectService: 'AI Automation',
   },
   {
-    service: 'Premium post',
-    startingPrice: '₹500',
-    note: 'Custom layout, visual hierarchy & tailored copy',
-  },
-  {
-    service: 'Festival / carousel creative',
-    startingPrice: '₹700',
-    note: 'Multi-slide carousel or seasonal campaign visual',
-  },
-  {
-    service: '15-sec video editing',
-    startingPrice: '₹599',
-    note: 'Crisp pacing, captions & sound design for short Reels',
-  },
-  {
-    service: '30-sec video editing',
-    startingPrice: '₹999',
-    note: 'Hook polish, motion graphics & vertical formatting',
-  },
-  {
-    service: '60-sec video editing',
-    startingPrice: '₹1,999',
-    note: 'Narrative short-form edit with B-roll & dynamic subtitles',
-  },
-  {
-    service: 'Additional social platform',
-    startingPrice: '₹2,000 / month',
-    note: 'Cross-channel adaptation & scheduled publishing',
-  },
-  {
-    service: 'Meta Ads management',
-    startingPrice: '₹7,000 / month',
-    note: 'Campaign setup, targeting & reporting (excl. ad spend)',
+    id: 'full-care',
+    group: 'care',
+    name: 'Full Care',
+    description: 'Care for your automations and your AI agent, in one plan.',
+    badge: 'Everything included',
+    features: [
+      'Everything in Automation Care',
+      'AI agent review and retraining',
+      'Priority support',
+      'Monthly improvement call',
+    ],
+    ctaLabel: 'Get a quote',
+    preselectService: 'AI Agents',
   },
 ];

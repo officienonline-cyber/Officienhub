@@ -1,7 +1,7 @@
 import { useCallback, type MouseEvent } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Mail, MessageCircle } from 'lucide-react';
-import { Container } from '../ui';
+import { Container, Logo } from '../ui';
 import { footerContent } from '../../content';
 import { siteConfig } from '../../config/site';
 import { buildWhatsAppUrl } from '../../lib/whatsapp';
@@ -81,7 +81,7 @@ export function Footer() {
   ].filter((item): item is NonNullable<typeof item> => item !== null);
 
   return (
-    <footer className="bg-charcoal-deep border-t border-white/10 text-offwhite">
+    <footer className="bg-[#081A36] text-offwhite">
       <Container className="py-16 md:py-20">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10 lg:gap-12 pb-12 border-b border-white/10">
           {/* Brand Column */}
@@ -89,10 +89,9 @@ export function Footer() {
             <a
               href="/#hero"
               onClick={handleHashLink('/#hero')}
-              className="inline-flex items-baseline font-display text-2xl font-bold tracking-tight text-offwhite hover:opacity-90 transition-opacity"
+              className="inline-flex hover:opacity-90 transition-opacity"
             >
-              <span>OFFICIEN HUB</span>
-              <span className="text-lime">.</span>
+              <Logo size="lg" />
             </a>
             <p className="text-sm text-muted leading-relaxed max-w-sm">
               {footerContent.tagline}
@@ -102,16 +101,16 @@ export function Footer() {
 
           {/* Quick Links */}
           <div className="lg:col-span-2 space-y-4">
-            <h3 className="font-display text-xs font-semibold uppercase tracking-widest text-lime">
+            <h3 className="font-display text-base font-semibold text-offwhite">
               Quick Links
             </h3>
-            <ul className="space-y-2.5 text-sm text-muted">
+            <ul className="space-y-1 text-sm text-muted">
               {footerContent.quickLinks.map((item) => (
                 <li key={item.href}>
                   <a
                     href={item.href}
                     onClick={handleHashLink(item.href)}
-                    className="hover:text-offwhite transition-colors"
+                    className="inline-block py-1 hover:text-offwhite transition-colors"
                   >
                     {item.label}
                   </a>
@@ -122,16 +121,16 @@ export function Footer() {
 
           {/* Our Services */}
           <div className="lg:col-span-3 space-y-4">
-            <h3 className="font-display text-xs font-semibold uppercase tracking-widest text-lime">
+            <h3 className="font-display text-base font-semibold text-offwhite">
               Our Services
             </h3>
-            <ul className="space-y-2.5 text-sm text-muted">
+            <ul className="space-y-1 text-sm text-muted">
               {footerContent.serviceLinks.map((item) => (
                 <li key={item.label}>
                   <a
                     href={item.href}
                     onClick={handleHashLink(item.href)}
-                    className="hover:text-offwhite transition-colors"
+                    className="inline-block py-1 hover:text-offwhite transition-colors"
                   >
                     {item.label}
                   </a>
@@ -142,11 +141,11 @@ export function Footer() {
 
           {/* Connect */}
           <div className="lg:col-span-3 space-y-4">
-            <h3 className="font-display text-xs font-semibold uppercase tracking-widest text-lime">
+            <h3 className="font-display text-base font-semibold text-offwhite">
               Connect
             </h3>
             {connectLinks.length > 0 && (
-              <ul className="space-y-2.5 text-sm text-muted">
+              <ul className="space-y-1 text-sm text-muted">
                 {connectLinks.map((item) => (
                   <li key={item.label}>
                     <a
@@ -177,10 +176,10 @@ export function Footer() {
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted">
           <p>{footerContent.copyright}</p>
           <div className="flex items-center gap-6">
-            <Link to="/privacy" className="hover:text-offwhite transition-colors">
+            <Link to="/privacy" className="inline-block py-1 hover:text-offwhite transition-colors">
               Privacy Policy
             </Link>
-            <Link to="/terms" className="hover:text-offwhite transition-colors">
+            <Link to="/terms" className="inline-block py-1 hover:text-offwhite transition-colors">
               Terms &amp; Conditions
             </Link>
           </div>

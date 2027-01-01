@@ -1,117 +1,134 @@
 export type ServiceIconName =
-  | 'Share2'
-  | 'Clapperboard'
+  | 'Workflow'
   | 'Bot'
+  | 'Clapperboard'
   | 'TrendingUp'
+  | 'MonitorPlay'
   | 'UserCheck'
-  | 'Globe';
+  | 'Share2';
 
 export interface ServiceItem {
   id: string;
-  number: string;
   title: string;
   summary: string;
   deliverables: string[];
   icon: ServiceIconName;
+  /** Light colour behind this service's drawing. */
+  tint: string;
+  /** Must match an entry in SERVICE_OPTIONS (src/lib/leadSchema.ts). */
   inquiryServiceValue: string;
 }
 
 export const servicesHeading = {
-  eyebrow: 'What We Do',
-  title: 'Everything Your Brand Needs to Grow.',
+  title: 'Everything your brand needs, from one team.',
   description:
-    'Integrated creative, marketing and automation systems tailored for ambitious local and global brands.',
+    'Pick one service or combine several. Each one comes with a clear scope and a quote made for you.',
 } as const;
 
 export const services: ServiceItem[] = [
   {
-    id: 'social-media-management',
-    number: '01',
-    title: 'Social Media Management',
-    summary:
-      'Consistent brand presence powered by structured content calendars, publishing, account management, strategy and clear performance reporting.',
-    deliverables: [
-      'Monthly content calendars & creative direction',
-      'Scheduled publishing & daily account management',
-      'Audience engagement & channel strategy',
-      'Monthly performance reporting & next-step insights',
-    ],
-    icon: 'Share2',
-    inquiryServiceValue: 'Social Media Management',
-  },
-  {
-    id: 'content-creation-ugc-ads',
-    number: '02',
-    title: 'Content Creation & UGC Ads',
-    summary:
-      'Scroll-stopping reels, short-form videos, product showcases, carousels and creative ad assets engineered for retention and conversion.',
-    deliverables: [
-      'Short-form Reels & YouTube Shorts editing',
-      'Product videos & studio-style visual hooks',
-      'Educational & storytelling graphic carousels',
-      'UGC-style ad creatives built for paid campaigns',
-    ],
-    icon: 'Clapperboard',
-    inquiryServiceValue: 'Video Editing & Content Creation',
-  },
-  {
     id: 'ai-automation',
-    number: '03',
     title: 'AI Automation',
     summary:
-      'Practical automation systems that capture leads instantly, route WhatsApp conversations, sync your CRM and eliminate repetitive manual work.',
+      'Capture every enquiry, reply on WhatsApp and keep your records updated without the manual work.',
     deliverables: [
-      'Automated lead capture & qualification flows',
-      'WhatsApp inquiry & follow-up workflows',
-      'CRM integration & pipeline notifications',
-      'Repetitive content & ops task automation',
+      'Lead capture and qualification',
+      'WhatsApp replies and follow-ups',
+      'CRM and spreadsheet updates',
+      'Alerts when a person needs to step in',
     ],
-    icon: 'Bot',
+    icon: 'Workflow',
+    tint: '#CFE5FF',
     inquiryServiceValue: 'AI Automation',
   },
   {
-    id: 'performance-marketing',
-    number: '04',
-    title: 'Performance Marketing',
+    id: 'ai-agents',
+    title: 'AI Agents',
     summary:
-      'Data-backed Meta Ads campaigns combining sharp creative testing, structured audience targeting and ongoing conversion optimization.',
+      'Assistants trained on your business that answer questions, take bookings and hand over to your team.',
     deliverables: [
-      'Meta Ads campaign architecture & setup',
-      'Audience research, lookalikes & retargeting',
-      'Creative split-testing & funnel alignment',
-      'Ongoing budget & conversion optimization',
+      'Customer support and sales agents',
+      'Booking and reservation agents',
+      'Answers drawn from your own information',
+      'Human handover and conversation review',
     ],
-    icon: 'TrendingUp',
-    inquiryServiceValue: 'Meta Ads',
+    icon: 'Bot',
+    tint: '#DED7FF',
+    inquiryServiceValue: 'AI Agents',
   },
   {
-    id: 'personal-branding',
-    number: '05',
-    title: 'Personal Branding',
+    id: 'content-creation',
+    title: 'Content Creation',
     summary:
-      'Executive positioning, founder-led content strategy and a credible online presence that turns expertise into inbound trust and opportunities.',
+      'Reels, product videos, carousels and ad creatives planned, edited and ready to publish.',
     deliverables: [
-      'Founder positioning & messaging pillars',
-      'LinkedIn & short-form video content strategy',
-      'Profile optimization & visual consistency',
-      'Consistent thought-leadership publishing',
+      'Short-form Reels and Shorts',
+      'Product and UGC-style videos',
+      'Carousels and campaign graphics',
+      'Scripts, hooks and captions',
+    ],
+    icon: 'Clapperboard',
+    tint: '#FFD8C6',
+    inquiryServiceValue: 'Content Creation',
+  },
+  {
+    id: 'digital-marketing',
+    title: 'Digital Marketing',
+    summary:
+      'Meta Ads campaigns with tested creatives, clear targeting and reports you can act on.',
+    deliverables: [
+      'Campaign planning and setup',
+      'Audience research and retargeting',
+      'Creative testing',
+      'Budget tracking and monthly reporting',
+    ],
+    icon: 'TrendingUp',
+    tint: '#FFEDB0',
+    inquiryServiceValue: 'Digital Marketing',
+  },
+  {
+    id: 'youtube',
+    title: 'YouTube Management',
+    summary:
+      'We run the channel around your recordings: topics, scripts, editing, thumbnails and publishing.',
+    deliverables: [
+      'Topic research and scripting',
+      'Long-form and Shorts editing',
+      'Thumbnails, titles and descriptions',
+      'Publishing and channel reporting',
+    ],
+    icon: 'MonitorPlay',
+    tint: '#FFD3DC',
+    inquiryServiceValue: 'YouTube Management',
+  },
+  {
+    id: 'founder-branding',
+    title: 'Founder Personal Branding',
+    summary:
+      'Turn what you know into a steady presence on LinkedIn, Instagram and YouTube, in your own voice.',
+    deliverables: [
+      'Positioning and core topics',
+      'Monthly interview for content',
+      'Founder videos and written posts',
+      'Profile design and publishing',
     ],
     icon: 'UserCheck',
+    tint: '#CDEFE0',
     inquiryServiceValue: 'Personal Branding',
   },
   {
-    id: 'website-seo',
-    number: '06',
-    title: 'Website & SEO',
+    id: 'social-media',
+    title: 'Social Media Management',
     summary:
-      'Fast, conversion-focused landing pages and business websites paired with foundational SEO strategy to strengthen your digital presence.',
+      'A planned, consistent feed with posts designed, scheduled and reported on every month.',
     deliverables: [
-      'High-converting landing pages & lead funnels',
-      'Modern responsive business websites',
-      'On-page SEO structure & metadata strategy',
-      'Analytics, speed & mobile experience polish',
+      'Monthly content calendar',
+      'Post design and captions',
+      'Scheduled publishing',
+      'Monthly performance summary',
     ],
-    icon: 'Globe',
-    inquiryServiceValue: 'Website Development',
+    icon: 'Share2',
+    tint: '#BFE6F2',
+    inquiryServiceValue: 'Social Media Management',
   },
 ];

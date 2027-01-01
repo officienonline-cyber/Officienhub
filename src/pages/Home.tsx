@@ -27,9 +27,6 @@ const Contact = lazy(() =>
 const Faqs = lazy(() =>
   import('../components/sections/Faqs').then((m) => ({ default: m.Faqs }))
 );
-const FinalCta = lazy(() =>
-  import('../components/sections/FinalCta').then((m) => ({ default: m.FinalCta }))
-);
 
 function SectionFallback({ id, light = false }: { id: string; light?: boolean }) {
   return (
@@ -37,7 +34,7 @@ function SectionFallback({ id, light = false }: { id: string; light?: boolean })
       id={id}
       aria-hidden="true"
       className={
-        light ? 'min-h-[320px] bg-offwhite' : 'min-h-[280px] bg-charcoal'
+        light ? 'min-h-[320px] bg-[#FFF0BF]' : 'min-h-[280px] bg-charcoal'
       }
     />
   );
@@ -47,6 +44,7 @@ export function Home() {
   const [selectedPackage, setSelectedPackage] = useState<string | undefined>(
     undefined
   );
+  const [selectionCount, setSelectionCount] = useState(0);
   const [preselectedService, setPreselectedService] = useState<string | undefined>(
     undefined
   );
@@ -61,6 +59,7 @@ export function Home() {
   const handleSelectService = useCallback(
     (service: string) => {
       setPreselectedService(service);
+      setSelectionCount((count) => count + 1);
       scrollToContact();
     },
     [scrollToContact]
@@ -70,6 +69,7 @@ export function Home() {
     (tier: { id: string; name: string; preselectService: string }) => {
       setSelectedPackage(tier.name);
       setPreselectedService(tier.preselectService);
+      setSelectionCount((count) => count + 1);
       scrollToContact();
     },
     [scrollToContact]
@@ -133,11 +133,10 @@ export function Home() {
         </script>
       </Helmet>
 
-      {/* 12 sections in exact order */}
       <Hero />
       <TrustedBy />
-      <About />
       <Services onSelectService={handleSelectService} />
+      <About />
       <Process />
 
       <Suspense fallback={<SectionFallback id="work" />}>
@@ -163,16 +162,13 @@ export function Home() {
         <Contact
           selectedPackage={selectedPackage}
           preselectedService={preselectedService}
+          selectionCount={selectionCount}
           onClearPackage={() => setSelectedPackage(undefined)}
         />
       </Suspense>
 
       <Suspense fallback={<SectionFallback id="faqs" />}>
         <Faqs />
-      </Suspense>
-
-      <Suspense fallback={<SectionFallback id="final-cta" />}>
-        <FinalCta />
       </Suspense>
     </>
   );

@@ -17,7 +17,7 @@ export function Faqs() {
   };
 
   return (
-    <Section id="faqs" variant="dark" className="border-t border-white/5">
+    <Section id="faqs" tone="offwhite" after="charcoal">
       <Helmet>
         <script type="application/ld+json">{JSON.stringify(faqSchema)}</script>
       </Helmet>
@@ -27,7 +27,7 @@ export function Faqs() {
           <div className="lg:col-span-4">
             <Reveal>
               <SectionHeading
-                eyebrow={faqsHeading.eyebrow}
+                variant="light"
                 title={faqsHeading.title}
                 description={faqsHeading.description}
               />
@@ -36,7 +36,7 @@ export function Faqs() {
 
           <div className="lg:col-span-8">
             <Reveal delay={0.08}>
-              <Accordion items={faqs} variant="dark" />
+              <Accordion items={faqs} variant="light" />
             </Reveal>
           </div>
         </div>

@@ -1,21 +1,13 @@
-import { useEffect, useRef, useState } from "react";
-import { useForm } from "react-hook-form";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { useForm, type FieldErrors } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import {
-  AlertCircle,
-  CheckCircle2,
-  Mail,
-  MessageCircle,
-  RotateCcw,
-  Sparkles,
-  X,
-} from "lucide-react";
+import { AlertCircle, Check, X } from "lucide-react";
 import { siteConfig } from "../../config/site";
 import { contactContent } from "../../content";
 import { trackEvent } from "../../lib/analytics";
 import { cn } from "../../lib/cn";
 import {
-  BUDGET_OPTIONS,
   INDUSTRY_OPTIONS,
   SERVICE_OPTIONS,
   leadSchema,
@@ -48,16 +40,134 @@ export interface ContactFormProps {
   idPrefix?: string;
   selectedPackage?: string;
   preselectedService?: string;
+  /** Changes on every choice, so picking the same service twice still counts. */
+  selectionCount?: number;
   onClearPackage?: () => void;
   compact?: boolean;
 }
 
 type SubmitStatus = "idle" | "submitting" | "success" | "error";
 
+const EMPTY_VALUES: LeadInput = {
+  fullName: "",
+  businessName: "",
+  email: "",
+  phone: "",
+  websiteOrInstagram: "",
+  industry: "",
+  services: [],
+  packageInterest: "",
+  projectDetails: "",
+  honeypot: "",
+  turnstileToken: "",
+};
+
+/** Visual order of the fields, used to find the first one with an error. */
+const FIELD_ORDER = [
+  "fullName",
+  "businessName",
+  "email",
+  "phone",
+  "websiteOrInstagram",
+  "industry",
+  "services",
+  "projectDetails",
+] as const;
+
+// Some mail apps ignore links longer than about 2,000 characters.
+const MAX_MAILTO_LENGTH = 1900;
+
+/** Email link carrying everything the visitor typed, for when the form can't send. */
+function buildLeadMailto(lead: LeadInput): string {
+  const facts = [
+    ["Name", lead.fullName],
+    ["Business", lead.businessName],
+    ["Email", lead.email],
+    ["Phone / WhatsApp", lead.phone],
+    ["Website / Instagram", lead.websiteOrInstagram],
+    ["Industry", lead.industry],
+    ["Services", lead.services.join(", ")],
+    ["Plan", lead.packageInterest],
+  ]
+    .filter(([, value]) => value)
+    .map(([label, value]) => `${label}: ${value}`)
+    .join("\r\n");
+
+  const build = (details: string) =>
+    `mailto:${siteConfig.email}?subject=${encodeURIComponent(
+      "Project enquiry"
+    )}&body=${encodeURIComponent(
+      details ? `${facts}\r\n\r\nProject details:\r\n${details}` : facts
+    )}`;
+
+  // Split by character so a shortened message never cuts an emoji in half.
+  const characters = Array.from(lead.projectDetails?.trim() ?? "");
+  const full = build(characters.join(""));
+  if (full.length <= MAX_MAILTO_LENGTH) return full;
+
+  const note = "... [shortened, please paste the rest]";
+  let low = 0;
+  let high = characters.length;
+  while (low < high) {
+    const middle = Math.ceil((low + high) / 2);
+    const attempt = build(characters.slice(0, middle).join("") + note);
+    if (attempt.length <= MAX_MAILTO_LENGTH) low = middle;
+    else high = middle - 1;
+  }
+  return build(characters.slice(0, low).join("") + note);
+}
+
+const LABEL_CLASS = "mb-2 block font-display text-sm font-semibold text-offwhite";
+
+function RequiredMark() {
+  return (
+    <span aria-hidden="true" className="text-lime">
+      {" "}
+      *
+    </span>
+  );
+}
+
+function FieldError({ id, message }: { id: string; message?: string }) {
+  if (!message) return null;
+  return (
+    <p id={id} className="mt-2 flex items-start gap-1.5 text-sm text-red-300">
+      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+      {message}
+    </p>
+  );
+}
+
+function Field({
+  id,
+  label,
+  required = false,
+  error,
+  children,
+}: {
+  id: string;
+  label: string;
+  required?: boolean;
+  error?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div>
+      <label htmlFor={id} className={LABEL_CLASS}>
+        {label}
+        {required && <RequiredMark />}
+      </label>
+      {children}
+      <FieldError id={`${id}-error`} message={error} />
+    </div>
+  );
+}
+
 export function ContactForm({
   idPrefix = "contact",
   selectedPackage,
   preselectedService,
+  selectionCount = 0,
   onClearPackage,
   compact = false,
 }: ContactFormProps) {
@@ -69,10 +179,21 @@ export function ContactForm({
   const turnstileContainerRef = useRef<HTMLDivElement>(null);
   const turnstileWidgetIdRef = useRef<string | null>(null);
 
-  const inputBaseClass = cn(
-    "w-full rounded-xl border border-white/15 px-4 text-sm text-offwhite placeholder:text-muted/70 transition-colors focus:border-lime focus:outline-none",
-    compact ? "bg-white/[0.05] py-2.5 backdrop-blur-sm" : "bg-charcoal py-3"
-  );
+  const successRef = useRef<HTMLHeadingElement>(null);
+  const autoServiceRef = useRef<string | null>(null);
+  const appliedRef = useRef<{
+    count?: number; service?: string; plan?: string }>({});
+  const prefersReducedMotion = useReducedMotion();
+
+  const surfaceClass = compact ? "bg-white/[0.05]" : "bg-charcoal";
+  // 16px text on phones stops iOS zooming in when a field is focused.
+  const inputClass = (hasError: boolean) =>
+    cn(
+      "min-h-12 w-full rounded-xl border px-4 py-3 text-base text-offwhite placeholder:text-muted transition-colors duration-150 sm:text-sm",
+      "hover:border-white/40 focus:border-lime focus:outline-2 focus:outline-offset-2 focus:outline-lime",
+      surfaceClass,
+      hasError ? "border-red-400" : "border-white/20"
+    );
 
   const {
     register,
@@ -80,52 +201,78 @@ export function ContactForm({
     watch,
     setValue,
     getValues,
-    clearErrors,
     reset,
     formState: { errors },
   } = useForm<LeadInput>({
     resolver: zodResolver(leadSchema),
     mode: "onBlur",
-    defaultValues: {
-      fullName: "",
-      businessName: "",
-      email: "",
-      phone: "",
-      websiteOrInstagram: "",
-      industry: "",
-      services: [],
-      monthlyBudget: "",
-      packageInterest: selectedPackage ?? "",
-      projectDetails: "",
-      honeypot: "",
-      turnstileToken: "",
-    },
+    shouldFocusError: false, // handled in onInvalid, which also covers the service buttons
+    defaultValues: { ...EMPTY_VALUES, packageInterest: selectedPackage ?? "" },
   });
 
-  const selectedServices = watch("services") ?? [];
-  const selectedBudget = watch("monthlyBudget") ?? "";
-  const activePackage = watch("packageInterest") ?? "";
-  const projectDetailsValue = watch("projectDetails") ?? "";
+  const values = watch();
+  const selectedServices = values.services ?? [];
+  const activePackage = values.packageInterest ?? "";
+  const projectDetailsValue = values.projectDetails ?? "";
 
-  useEffect(() => {
-    setValue("packageInterest", selectedPackage ?? "", {
-      shouldDirty: Boolean(selectedPackage),
-    });
-  }, [selectedPackage, setValue]);
+  const startNewForm = () => {
+    reset(EMPTY_VALUES);
+    autoServiceRef.current = null;
+    formStartedAtRef.current = Date.now();
+    setErrorMessage("");
+    setSubmittedSnapshot(null);
+    setStatus("idle");
+  };
 
+  // Apply the plan or service chosen elsewhere on the page. A later choice
+  // replaces the service added for the earlier one, never one the visitor picked.
+  // Runs on every render; appliedRef makes it act only when the choice is new.
   useEffect(() => {
-    if (!preselectedService) {
+    const previous = appliedRef.current;
+    appliedRef.current = {
+      service: preselectedService,
+      plan: selectedPackage,
+      count: selectionCount,
+    };
+    const planChanged = previous.plan !== selectedPackage;
+    const choiceMade =
+      (planChanged && Boolean(selectedPackage)) ||
+      previous.service !== preselectedService ||
+      previous.count !== selectionCount;
+
+    if (choiceMade && status === "success") {
+      startNewForm();
+    }
+    if (planChanged || choiceMade) {
+      setValue("packageInterest", selectedPackage ?? "");
+    }
+    if (!choiceMade || !preselectedService) {
       return;
     }
+
     const current = getValues("services") ?? [];
-    if (!current.includes(preselectedService)) {
-      setValue("services", [...current, preselectedService], {
+    const kept = current.filter((item) => item !== autoServiceRef.current);
+    if (kept.includes(preselectedService)) {
+      autoServiceRef.current = null;
+      setValue("services", kept, { shouldValidate: true });
+    } else {
+      autoServiceRef.current = preselectedService;
+      setValue("services", [...kept, preselectedService], {
         shouldValidate: true,
-        shouldDirty: true,
       });
-      clearErrors("services");
     }
-  }, [preselectedService, getValues, setValue, clearErrors]);
+  });
+
+  // The submit button is gone once the form is sent, so move focus to the result.
+  useEffect(() => {
+    if (status === "success") {
+      successRef.current?.focus({ preventScroll: true });
+      successRef.current?.scrollIntoView({
+        behavior: prefersReducedMotion ? "auto" : "smooth",
+        block: "center",
+      });
+    }
+  }, [status, prefersReducedMotion]);
 
   // Load Cloudflare Turnstile only when a site key is configured.
   useEffect(() => {
@@ -200,6 +347,10 @@ export function ContactForm({
   }, [setValue, status]);
 
   const toggleService = (service: string) => {
+    // From here on this service is the visitor's own choice.
+    if (autoServiceRef.current === service) {
+      autoServiceRef.current = null;
+    }
     const current = getValues("services") ?? [];
     const next = current.includes(service)
       ? current.filter((item) => item !== service)
@@ -213,25 +364,19 @@ export function ContactForm({
   };
 
   const handleResetInquiry = () => {
-    reset({
-      fullName: "",
-      businessName: "",
-      email: "",
-      phone: "",
-      websiteOrInstagram: "",
-      industry: "",
-      services: [],
-      monthlyBudget: "",
-      packageInterest: "",
-      projectDetails: "",
-      honeypot: "",
-      turnstileToken: "",
-    });
+    startNewForm();
     onClearPackage?.();
-    formStartedAtRef.current = Date.now();
-    setErrorMessage("");
-    setSubmittedSnapshot(null);
-    setStatus("idle");
+  };
+
+  const onInvalid = (fieldErrors: FieldErrors<LeadInput>) => {
+    const first = FIELD_ORDER.find((name) => fieldErrors[name]);
+    const el = first && document.getElementById(`${idPrefix}-${first}`);
+    if (!el) return;
+    el.focus({ preventScroll: true });
+    el.scrollIntoView({
+      behavior: prefersReducedMotion ? "auto" : "smooth",
+      block: "center",
+    });
   };
 
   const onSubmit = async (data: LeadInput) => {
@@ -246,11 +391,19 @@ export function ContactForm({
     };
 
     try {
-      const response = await fetch("/api/lead", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
+      let response: Response;
+      try {
+        response = await fetch("/api/lead", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+      } catch {
+        // The browser's own wording ("Failed to fetch") means nothing to a visitor.
+        throw new Error(
+          "We couldn't reach our server. Check your connection and try again."
+        );
+      }
 
       let body: { ok?: boolean; error?: string } | null = null;
       try {
@@ -286,27 +439,30 @@ export function ContactForm({
   };
 
   const fallbackWhatsAppUrl = buildLeadFallbackWhatsAppUrl(
-    submittedSnapshot ?? getValues()
+    submittedSnapshot ?? values
   );
+  const swap = {
+    initial: prefersReducedMotion ? false : { opacity: 0, y: 12 },
+    animate: { opacity: 1, y: 0 },
+    transition: { duration: 0.3, ease: [0.22, 1, 0.36, 1] },
+  } as const;
 
   if (status === "success") {
     return (
-      <div
-        role="status"
-        aria-live="polite"
-        className="py-8 text-center sm:py-12"
-      >
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-lime/30 bg-lime/15 text-lime">
-          <CheckCircle2 className="h-7 w-7" aria-hidden="true" />
-        </div>
-        <h3 className="mt-5 font-display text-2xl font-bold text-offwhite sm:text-3xl">
+      <motion.div key="success" {...swap} className="py-8 sm:py-12">
+        <Check className="h-12 w-12 text-lime" strokeWidth={2.5} aria-hidden="true" />
+        <h3
+          ref={successRef}
+          tabIndex={-1}
+          className="mt-5 font-display text-3xl font-bold tracking-tight text-offwhite focus:outline-none sm:text-4xl"
+        >
           {contactContent.successTitle}
         </h3>
-        <p className="mx-auto mt-3 max-w-md text-sm leading-relaxed text-muted sm:text-base">
+        <p className="mt-3 max-w-md text-base leading-relaxed text-muted">
           {contactContent.successMessage}
         </p>
 
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+        <div className="mt-8 flex flex-wrap items-center gap-3">
           {fallbackWhatsAppUrl && (
             <Button
               variant="primary"
@@ -314,108 +470,65 @@ export function ContactForm({
               href={fallbackWhatsAppUrl}
               target="_blank"
               rel="noopener noreferrer"
+              className="min-h-11"
               onClick={() =>
-                trackEvent("Contact", {
-                  source: "contact_success_whatsapp",
-                })
+                trackEvent("Contact", { source: "contact_success_whatsapp" })
               }
             >
-              Follow Up on WhatsApp
+              Follow up on WhatsApp
             </Button>
           )}
           <Button
             variant="secondary"
             size="md"
-            type="button"
+            className="min-h-11"
             onClick={handleResetInquiry}
           >
-            Send another inquiry
+            Send another enquiry
           </Button>
         </div>
-      </div>
+      </motion.div>
     );
   }
 
+  const describedBy = (name: (typeof FIELD_ORDER)[number]) =>
+    errors[name] ? `${idPrefix}-${name}-error` : undefined;
+  const inputProps = (name: (typeof FIELD_ORDER)[number]) => ({
+    id: `${idPrefix}-${name}`,
+    "aria-invalid": Boolean(errors[name]),
+    "aria-describedby": describedBy(name),
+    className: inputClass(Boolean(errors[name])),
+    ...register(name),
+  });
+  const fallbackLinkClass =
+    "stretch inline-flex min-h-11 items-center rounded-full [--line:rgb(255_255_255/0.25)] px-5 font-display text-sm font-semibold text-offwhite transition-colors hover:[--line:var(--color-lime)] hover:text-lime";
+
   return (
-    <form
-      onSubmit={handleSubmit(onSubmit)}
+    <motion.form
+      key="form"
+      // The first render must stay visible even if no animation runs.
+      initial={false}
+      onSubmit={handleSubmit(onSubmit, onInvalid)}
       noValidate
-      className={compact ? "space-y-4" : "space-y-6"}
+      aria-busy={status === "submitting"}
+      className={compact ? "space-y-5" : "space-y-7"}
     >
       {activePackage && (
-        <div className="flex items-center justify-between gap-3 rounded-xl border border-lime/35 bg-lime/10 px-4 py-3">
-          <div className="flex items-center gap-2.5 text-sm font-medium text-offwhite">
-            <Sparkles className="h-4 w-4 shrink-0 text-lime" aria-hidden="true" />
-            <span>
-              Selected plan:{" "}
-              <strong className="font-display text-lime">{activePackage}</strong>
-            </span>
-          </div>
+        <div className="flex items-center justify-between gap-3 rounded-xl border border-lime/40 bg-lime/10 py-1 pl-4 pr-1">
+          <p className="text-sm text-offwhite">
+            Selected plan:{" "}
+            <strong className="font-display font-semibold text-lime">
+              {activePackage}
+            </strong>
+          </p>
           <button
             type="button"
             onClick={handleClearPackage}
-            aria-label="Clear selected plan"
-            className="rounded-lg p-1 text-muted transition-colors hover:bg-white/10 hover:text-offwhite cursor-pointer"
+            aria-label={`Remove selected plan, ${activePackage}`}
+            className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-lg text-muted transition-colors hover:bg-white/10 hover:text-offwhite"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
-        </div>
-      )}
-
-      {status === "error" && (
-        <div
-          role="alert"
-          className="rounded-xl border border-red-400/35 bg-red-500/10 p-4 text-sm text-red-100"
-        >
-          <div className="flex items-start gap-3">
-            <AlertCircle
-              className="mt-0.5 h-5 w-5 shrink-0 text-red-300"
-              aria-hidden="true"
-            />
-            <div className="flex-1">
-              <div className="font-display font-semibold text-white">
-                {contactContent.errorTitle}
-              </div>
-              <p className="mt-1 text-red-100/90">
-                {errorMessage || contactContent.errorMessage}
-              </p>
-              <div className="mt-3 flex flex-wrap items-center gap-3">
-                <button
-                  type="submit"
-                  className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3.5 py-1.5 font-display text-xs font-semibold text-white transition-colors hover:bg-white/25 cursor-pointer"
-                >
-                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                  Retry Submission
-                </button>
-                {fallbackWhatsAppUrl ? (
-                  <a
-                    href={fallbackWhatsAppUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() =>
-                      trackEvent("Contact", {
-                        source: "contact_error_whatsapp_fallback",
-                      })
-                    }
-                    className="inline-flex items-center gap-1.5 rounded-full bg-lime px-3.5 py-1.5 font-display text-xs font-semibold text-charcoal transition-colors hover:bg-lime-hover"
-                  >
-                    <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
-                    Send via WhatsApp
-                  </a>
-                ) : (
-                  <a
-                    href={`mailto:${siteConfig.email}?subject=${encodeURIComponent(
-                      "Project Inquiry — Officien Hub"
-                    )}`}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-lime px-3.5 py-1.5 font-display text-xs font-semibold text-charcoal transition-colors hover:bg-lime-hover"
-                  >
-                    <Mail className="h-3.5 w-3.5" aria-hidden="true" />
-                    Email Us Directly
-                  </a>
-                )}
-              </div>
-            </div>
-          </div>
         </div>
       )}
 
@@ -436,184 +549,83 @@ export function ContactForm({
         />
       </div>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
-        <div>
-          <label
-            htmlFor={`${idPrefix}-fullName`}
-            className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.12em] text-offwhite"
-          >
-            Full Name <span className="text-lime">*</span>
-          </label>
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+        <Field
+          id={`${idPrefix}-fullName`}
+          label="Full name"
+          required
+          error={errors.fullName?.message}
+        >
           <input
-            id={`${idPrefix}-fullName`}
             type="text"
             autoComplete="name"
-            placeholder="Your full name"
-            aria-invalid={Boolean(errors.fullName)}
-            aria-describedby={
-              errors.fullName ? `${idPrefix}-fullName-error` : undefined
-            }
-            className={cn(inputBaseClass, errors.fullName && "border-red-400")}
-            {...register("fullName")}
+            aria-required="true"
+            {...inputProps("fullName")}
           />
-          {errors.fullName && (
-            <p
-              id={`${idPrefix}-fullName-error`}
-              role="alert"
-              className="mt-1.5 text-xs text-red-300"
-            >
-              {errors.fullName.message}
-            </p>
-          )}
-        </div>
+        </Field>
 
-        <div>
-          <label
-            htmlFor={`${idPrefix}-businessName`}
-            className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.12em] text-offwhite"
-          >
-            Business / Brand Name
-          </label>
+        <Field
+          id={`${idPrefix}-businessName`}
+          label="Business or brand name"
+          error={errors.businessName?.message}
+        >
           <input
-            id={`${idPrefix}-businessName`}
             type="text"
             autoComplete="organization"
-            placeholder="Company or brand name"
-            aria-invalid={Boolean(errors.businessName)}
-            aria-describedby={
-              errors.businessName ? `${idPrefix}-businessName-error` : undefined
-            }
-            className={cn(
-              inputBaseClass,
-              errors.businessName && "border-red-400"
-            )}
-            {...register("businessName")}
+            {...inputProps("businessName")}
           />
-          {errors.businessName && (
-            <p
-              id={`${idPrefix}-businessName-error`}
-              role="alert"
-              className="mt-1.5 text-xs text-red-300"
-            >
-              {errors.businessName.message}
-            </p>
-          )}
-        </div>
+        </Field>
 
-        <div>
-          <label
-            htmlFor={`${idPrefix}-email`}
-            className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.12em] text-offwhite"
-          >
-            Email Address <span className="text-lime">*</span>
-          </label>
+        <Field
+          id={`${idPrefix}-email`}
+          label="Email address"
+          required
+          error={errors.email?.message}
+        >
           <input
-            id={`${idPrefix}-email`}
             type="email"
             autoComplete="email"
             placeholder="you@brand.com"
-            aria-invalid={Boolean(errors.email)}
-            aria-describedby={
-              errors.email ? `${idPrefix}-email-error` : undefined
-            }
-            className={cn(inputBaseClass, errors.email && "border-red-400")}
-            {...register("email")}
+            aria-required="true"
+            {...inputProps("email")}
           />
-          {errors.email && (
-            <p
-              id={`${idPrefix}-email-error`}
-              role="alert"
-              className="mt-1.5 text-xs text-red-300"
-            >
-              {errors.email.message}
-            </p>
-          )}
-        </div>
+        </Field>
 
-        <div>
-          <label
-            htmlFor={`${idPrefix}-phone`}
-            className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.12em] text-offwhite"
-          >
-            Phone / WhatsApp <span className="text-lime">*</span>
-          </label>
+        <Field
+          id={`${idPrefix}-phone`}
+          label="Phone or WhatsApp"
+          required
+          error={errors.phone?.message}
+        >
           <input
-            id={`${idPrefix}-phone`}
             type="tel"
             autoComplete="tel"
             placeholder="+91 98XXX XXXXX"
-            aria-invalid={Boolean(errors.phone)}
-            aria-describedby={
-              errors.phone ? `${idPrefix}-phone-error` : undefined
-            }
-            className={cn(inputBaseClass, errors.phone && "border-red-400")}
-            {...register("phone")}
+            aria-required="true"
+            {...inputProps("phone")}
           />
-          {errors.phone && (
-            <p
-              id={`${idPrefix}-phone-error`}
-              role="alert"
-              className="mt-1.5 text-xs text-red-300"
-            >
-              {errors.phone.message}
-            </p>
-          )}
-        </div>
+        </Field>
 
-        <div>
-          <label
-            htmlFor={`${idPrefix}-websiteOrInstagram`}
-            className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.12em] text-offwhite"
-          >
-            Website or Instagram Handle
-          </label>
+        <Field
+          id={`${idPrefix}-websiteOrInstagram`}
+          label="Website or Instagram"
+          error={errors.websiteOrInstagram?.message}
+        >
           <input
-            id={`${idPrefix}-websiteOrInstagram`}
             type="text"
-            placeholder="https://... or @yourbrand"
-            aria-invalid={Boolean(errors.websiteOrInstagram)}
-            aria-describedby={
-              errors.websiteOrInstagram
-                ? `${idPrefix}-websiteOrInstagram-error`
-                : undefined
-            }
-            className={cn(
-              inputBaseClass,
-              errors.websiteOrInstagram && "border-red-400"
-            )}
-            {...register("websiteOrInstagram")}
+            placeholder="@yourbrand"
+            autoCapitalize="none"
+            {...inputProps("websiteOrInstagram")}
           />
-          {errors.websiteOrInstagram && (
-            <p
-              id={`${idPrefix}-websiteOrInstagram-error`}
-              role="alert"
-              className="mt-1.5 text-xs text-red-300"
-            >
-              {errors.websiteOrInstagram.message}
-            </p>
-          )}
-        </div>
+        </Field>
 
-        <div>
-          <label
-            htmlFor={`${idPrefix}-industry`}
-            className="mb-1.5 block text-xs font-semibold uppercase tracking-[0.12em] text-offwhite"
-          >
-            Industry <span className="text-lime">*</span>
-          </label>
-          <select
-            id={`${idPrefix}-industry`}
-            aria-invalid={Boolean(errors.industry)}
-            aria-describedby={
-              errors.industry ? `${idPrefix}-industry-error` : undefined
-            }
-            className={cn(
-              inputBaseClass,
-              "cursor-pointer",
-              errors.industry && "border-red-400"
-            )}
-            {...register("industry")}
-          >
+        <Field
+          id={`${idPrefix}-industry`}
+          label="Industry"
+          required
+          error={errors.industry?.message}
+        >
+          <select aria-required="true" {...inputProps("industry")}>
             <option value="" className="bg-charcoal text-muted">
               Select your industry
             </option>
@@ -627,44 +639,35 @@ export function ContactForm({
               </option>
             ))}
           </select>
-          {errors.industry && (
-            <p
-              id={`${idPrefix}-industry-error`}
-              role="alert"
-              className="mt-1.5 text-xs text-red-300"
-            >
-              {errors.industry.message}
-            </p>
-          )}
-        </div>
+        </Field>
       </div>
 
-      {/* Services Required */}
-      <fieldset
-        aria-invalid={Boolean(errors.services)}
-        aria-describedby={
-          errors.services ? `${idPrefix}-services-error` : undefined
-        }
-      >
-        <legend className="mb-2 block text-xs font-semibold uppercase tracking-[0.12em] text-offwhite">
-          Services Required <span className="text-lime">*</span>
+      <fieldset aria-describedby={describedBy("services")}>
+        <legend className={LABEL_CLASS}>
+          Which services do you need?
+          <RequiredMark />
         </legend>
         <div className="flex flex-wrap gap-2">
-          {SERVICE_OPTIONS.map((service) => {
+          {SERVICE_OPTIONS.map((service, index) => {
             const isSelected = selectedServices.includes(service);
             return (
               <button
                 key={service}
+                id={index === 0 ? `${idPrefix}-services` : undefined}
                 type="button"
                 aria-pressed={isSelected}
+                aria-describedby={index === 0 ? describedBy("services") : undefined}
                 onClick={() => toggleService(service)}
                 className={cn(
-                  "rounded-full border px-3.5 py-1.5 text-xs font-medium transition-all duration-150 cursor-pointer",
+                  "stretch inline-flex min-h-11 cursor-pointer items-center rounded-xl px-4 text-sm font-medium transition-colors duration-150",
                   isSelected
-                    ? "border-lime bg-lime text-charcoal font-semibold shadow-[0_4px_14px_rgba(163,230,53,0.22)]"
-                    : compact
-                      ? "border-white/15 bg-white/[0.04] text-offwhite/90 hover:border-lime/50 hover:text-offwhite"
-                      : "border-white/15 bg-charcoal text-offwhite/90 hover:border-lime/50 hover:text-offwhite"
+                    ? "[--fill:var(--color-lime)] text-charcoal"
+                    : cn(
+                        "text-offwhite [--fill:var(--color-charcoal)]",
+                        errors.services
+                          ? "[--line:#f87171]"
+                          : "[--line:rgb(255_255_255/0.2)] hover:[--line:rgb(255_255_255/0.4)]"
+                      )
                 )}
               >
                 {service}
@@ -672,139 +675,95 @@ export function ContactForm({
             );
           })}
         </div>
-        {errors.services && (
-          <p
-            id={`${idPrefix}-services-error`}
-            role="alert"
-            className="mt-2 text-xs text-red-300"
-          >
-            {errors.services.message}
-          </p>
-        )}
+        <FieldError
+          id={`${idPrefix}-services-error`}
+          message={errors.services?.message}
+        />
       </fieldset>
 
-      {/* Monthly Budget */}
-      <fieldset
-        aria-invalid={Boolean(errors.monthlyBudget)}
-        aria-describedby={
-          errors.monthlyBudget ? `${idPrefix}-budget-error` : undefined
-        }
+      <Field
+        id={`${idPrefix}-projectDetails`}
+        label="Project details and goals"
+        error={errors.projectDetails?.message}
       >
-        <legend className="mb-2 block text-xs font-semibold uppercase tracking-[0.12em] text-offwhite">
-          Estimated Monthly Budget <span className="text-lime">*</span>
-        </legend>
-        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
-          {BUDGET_OPTIONS.map((option) => {
-            const isChecked = selectedBudget === option;
-            return (
-              <label
-                key={option}
-                className={cn(
-                  "flex cursor-pointer items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-xs font-medium transition-all duration-150 focus-within:ring-2 focus-within:ring-lime",
-                  isChecked
-                    ? "border-lime bg-lime/15 text-lime font-semibold"
-                    : compact
-                      ? "border-white/15 bg-white/[0.04] text-offwhite/90 hover:border-lime/40"
-                      : "border-white/15 bg-charcoal text-offwhite/90 hover:border-lime/40"
-                )}
-              >
-                <input
-                  type="radio"
-                  value={option}
-                  className="sr-only"
-                  {...register("monthlyBudget")}
-                />
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    "h-3 w-3 shrink-0 rounded-full border",
-                    isChecked
-                      ? "border-lime bg-lime"
-                      : "border-white/35 bg-transparent"
-                  )}
-                />
-                <span>{option}</span>
-              </label>
-            );
-          })}
-        </div>
-        {errors.monthlyBudget && (
-          <p
-            id={`${idPrefix}-budget-error`}
-            role="alert"
-            className="mt-2 text-xs text-red-300"
-          >
-            {errors.monthlyBudget.message}
-          </p>
-        )}
-      </fieldset>
-
-      {/* Project Details */}
-      <div>
-        <div className="mb-1.5 flex items-center justify-between gap-2">
-          <label
-            htmlFor={`${idPrefix}-projectDetails`}
-            className="block text-xs font-semibold uppercase tracking-[0.12em] text-offwhite"
-          >
-            Project Details &amp; Goals
-          </label>
-          <span
-            className={cn(
-              "text-xs tabular-nums",
-              projectDetailsValue.length > 1900 ? "text-lime" : "text-muted"
-            )}
-          >
-            {projectDetailsValue.length} / 2000
-          </span>
-        </div>
         <textarea
-          id={`${idPrefix}-projectDetails`}
           rows={compact ? 3 : 4}
           maxLength={2000}
-          placeholder="Tell us about your brand, target audience, timeline, or automation needs..."
-          aria-invalid={Boolean(errors.projectDetails)}
-          aria-describedby={
-            errors.projectDetails
-              ? `${idPrefix}-projectDetails-error`
-              : undefined
-          }
-          className={cn(
-            inputBaseClass,
-            "resize-y",
-            errors.projectDetails && "border-red-400"
-          )}
-          {...register("projectDetails")}
+          placeholder="Your brand, audience, timeline or what you want to automate"
+          {...inputProps("projectDetails")}
         />
-        {errors.projectDetails && (
-          <p
-            id={`${idPrefix}-projectDetails-error`}
-            role="alert"
-            className="mt-1.5 text-xs text-red-300"
-          >
-            {errors.projectDetails.message}
+        {projectDetailsValue.length > 1500 && (
+          <p className="mt-1.5 text-right text-xs tabular-nums text-muted">
+            {2000 - projectDetailsValue.length} characters left
           </p>
         )}
-      </div>
+      </Field>
 
       {siteConfig.turnstileSiteKey.trim().length > 0 && (
         <div ref={turnstileContainerRef} className="min-h-[65px]" />
       )}
 
-      <div className="pt-1">
-        <Button
-          type="submit"
-          variant="primary"
-          size={compact ? "md" : "lg"}
-          showArrow
-          loading={status === "submitting"}
-          disabled={status === "submitting"}
-          className="w-full sm:w-auto"
-        >
-          {status === "submitting"
-            ? "Sending Inquiry..."
+      {/* Beside the submit button, so it is on screen when sending fails. */}
+      <AnimatePresence initial={false}>
+        {status === "error" && (
+          <motion.div
+            {...swap}
+            role="alert"
+            className="rounded-xl border border-red-400/50 bg-red-500/10 p-5"
+          >
+            <p className="font-display text-lg font-semibold text-offwhite">
+              {contactContent.errorTitle}
+            </p>
+            <p className="mt-1 text-sm leading-relaxed text-red-100">
+              {errorMessage || contactContent.errorMessage}
+            </p>
+            <p className="mt-1 text-sm leading-relaxed text-red-100">
+              Your answers are still here. You can also send them another way:
+            </p>
+            <div className="mt-4 flex flex-wrap gap-3">
+              <a
+                href={buildLeadMailto(values)}
+                onClick={() =>
+                  trackEvent("Contact", { source: "contact_error_email_fallback" })
+                }
+                className={fallbackLinkClass}
+              >
+                Email my answers
+              </a>
+              {fallbackWhatsAppUrl && (
+                <a
+                  href={fallbackWhatsAppUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() =>
+                    trackEvent("Contact", {
+                      source: "contact_error_whatsapp_fallback",
+                    })
+                  }
+                  className={fallbackLinkClass}
+                >
+                  Send on WhatsApp
+                </a>
+              )}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <Button
+        type="submit"
+        variant="primary"
+        size={compact ? "md" : "lg"}
+        showArrow
+        loading={status === "submitting"}
+        className="min-h-12 w-full sm:w-auto"
+      >
+        {status === "submitting"
+          ? "Sending"
+          : status === "error"
+            ? "Try again"
             : contactContent.ctaLabel}
-        </Button>
-      </div>
-    </form>
+      </Button>
+    </motion.form>
   );
 }
